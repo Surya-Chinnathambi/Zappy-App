@@ -4,7 +4,7 @@ import { usersTable, ordersTable, productsTable, categoriesTable } from "@worksp
 import { eq, count, desc, sql } from "drizzle-orm";
 import { requireAdmin, requireSuperAdmin } from "../middlewares/auth.js";
 import bcrypt from "bcryptjs";
-import { z } from "zod";
+import { z } from "zod/v4";
 
 const router = Router();
 

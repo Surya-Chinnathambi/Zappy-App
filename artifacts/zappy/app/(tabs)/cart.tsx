@@ -23,22 +23,30 @@ import { useColors } from "@/hooks/useColors";
 export default function CartScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { items, updateQuantity, removeFromCart, placeOrder, subtotal, deliveryFee, total } = useCart();
-  const { user } = useAuth();
+  const { items, updateQuantity, placeOrder, subtotal, deliveryFee, total } = useCart();
+  const { user, token } = useAuth();
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [address, setAddress] = useState(user?.address ?? "123, MG Road, Bangalore - 560001");
   const [tempAddress, setTempAddress] = useState(address);
+  const [placing, setPlacing] = useState(false);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    placeOrder(address);
-    Alert.alert(
-      "Order Placed!",
-      "Your order will be delivered in 10-15 minutes.",
-      [{ text: "Track Order", onPress: () => router.push("/(tabs)/orders") }]
-    );
+    setPlacing(true);
+    try {
+      await placeOrder(address, token);
+      Alert.alert(
+        "Order Placed!",
+        "Your order will be delivered in 10-15 minutes.",
+        [{ text: "Track Order", onPress: () => router.push("/(tabs)/orders") }]
+      );
+    } catch {
+      Alert.alert("Error", "Failed to place order. Please try again.");
+    } finally {
+      setPlacing(false);
+    }
   };
 
   if (items.length === 0) {
@@ -161,10 +169,11 @@ export default function CartScreen() {
         </View>
         <Pressable
           onPress={handleCheckout}
-          style={[styles.checkoutBtn, { backgroundColor: colors.primary }]}
+          disabled={placing}
+          style={[styles.checkoutBtn, { backgroundColor: placing ? colors.mutedForeground : colors.primary }]}
         >
           <Feather name="zap" size={16} color="#fff" />
-          <Text style={styles.checkoutText}>Place Order</Text>
+          <Text style={styles.checkoutText}>{placing ? "Placing..." : "Place Order"}</Text>
         </Pressable>
       </View>
 
@@ -200,135 +209,43 @@ export default function CartScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: {
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    gap: 2,
-  },
+  header: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 2 },
   headerTitle: { fontSize: 20, fontFamily: "Inter_700Bold" },
   itemCount: { fontSize: 13, fontFamily: "Inter_400Regular" },
-  addressCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 14,
-    marginBottom: 14,
-    gap: 12,
-  },
-  addressIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  addressCard: { flexDirection: "row", alignItems: "center", borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 14, gap: 12 },
+  addressIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   addressInfo: { flex: 1 },
   addressLabel: { fontSize: 11, fontFamily: "Inter_400Regular" },
   addressText: { fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 2 },
-  cartItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 12,
-    marginBottom: 10,
-    gap: 12,
-  },
-  itemImage: {
-    width: 70,
-    height: 70,
-    borderRadius: 8,
-    backgroundColor: "#f5f5f5",
-  },
+  cartItem: { flexDirection: "row", alignItems: "center", borderRadius: 12, borderWidth: 1, padding: 12, marginBottom: 10, gap: 12 },
+  itemImage: { width: 70, height: 70, borderRadius: 8, backgroundColor: "#f5f5f5" },
   itemInfo: { flex: 1 },
   itemName: { fontSize: 14, fontFamily: "Inter_500Medium", lineHeight: 20 },
   itemUnit: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   itemPrice: { fontSize: 13, fontFamily: "Inter_600SemiBold", marginTop: 4 },
   itemActions: { alignItems: "center" },
-  qtyControl: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1.5,
-    borderRadius: 8,
-  },
+  qtyControl: { flexDirection: "row", alignItems: "center", borderWidth: 1.5, borderRadius: 8 },
   qtyBtn: { paddingHorizontal: 10, paddingVertical: 8 },
   qtyText: { fontSize: 14, fontFamily: "Inter_700Bold", minWidth: 20, textAlign: "center" },
-  billCard: {
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 16,
-    marginTop: 8,
-    gap: 10,
-  },
+  billCard: { borderRadius: 12, borderWidth: 1, padding: 16, marginTop: 8, gap: 10 },
   billTitle: { fontSize: 15, fontFamily: "Inter_700Bold", marginBottom: 4 },
   billRow: { flexDirection: "row", justifyContent: "space-between" },
   billLabel: { fontSize: 14, fontFamily: "Inter_400Regular" },
   billValue: { fontSize: 14, fontFamily: "Inter_500Medium" },
   billDivider: { height: 1 },
   billTotal: { fontSize: 15, fontFamily: "Inter_700Bold" },
-  footer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    gap: 16,
-  },
+  footer: { position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, gap: 16 },
   footerTotal: {},
   footerLabel: { fontSize: 12, fontFamily: "Inter_400Regular" },
   footerAmount: { fontSize: 18, fontFamily: "Inter_700Bold" },
-  checkoutBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 12,
-    paddingVertical: 14,
-    gap: 8,
-  },
+  checkoutBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", borderRadius: 12, paddingVertical: 14, gap: 8 },
   checkoutText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
-    justifyContent: "flex-end",
-  },
-  modalSheet: {
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    padding: 20,
-    paddingBottom: 36,
-  },
-  modalHandle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#ccc",
-    alignSelf: "center",
-    marginBottom: 16,
-  },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
+  modalSheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 36 },
+  modalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "#ccc", alignSelf: "center", marginBottom: 16 },
   modalTitle: { fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 16 },
-  addressInput: {
-    borderRadius: 10,
-    borderWidth: 1,
-    padding: 12,
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    minHeight: 80,
-    textAlignVertical: "top",
-    marginBottom: 16,
-  },
-  saveBtn: {
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginBottom: 8,
-  },
+  addressInput: { borderRadius: 10, borderWidth: 1, padding: 12, fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 80, textAlignVertical: "top", marginBottom: 16 },
+  saveBtn: { borderRadius: 10, paddingVertical: 14, alignItems: "center", marginBottom: 8 },
   saveBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   cancelBtn: { alignItems: "center", padding: 10 },
   cancelBtnText: { fontSize: 14, fontFamily: "Inter_400Regular" },

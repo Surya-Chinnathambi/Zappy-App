@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import { ordersTable, usersTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middlewares/auth.js";
-import { z } from "zod";
+import { z } from "zod/v4";
 
 const router = Router();
 
@@ -21,10 +21,11 @@ router.post("/orders", requireAuth, async (req, res) => {
   const jwtUser = (req as any).user;
   const schema = z.object({
     items: z.array(orderItemSchema).min(1),
-    subtotal: z.number(),
-    deliveryFee: z.number(),
-    total: z.number(),
+    subtotal: z.union([z.number(), z.string()]).transform(Number),
+    deliveryFee: z.union([z.number(), z.string()]).transform(Number),
+    total: z.union([z.number(), z.string()]).transform(Number),
     address: z.string().min(1),
+    estimatedTime: z.string().optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid input", details: parsed.error.issues }); return; }
@@ -37,7 +38,7 @@ router.post("/orders", requireAuth, async (req, res) => {
       total: String(parsed.data.total),
       address: parsed.data.address,
       status: "processing",
-      estimatedTime: "10-15 mins",
+      estimatedTime: parsed.data.estimatedTime ?? "10-15 mins",
     }).returning();
     res.status(201).json(order);
   } catch (err) {

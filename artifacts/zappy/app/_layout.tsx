@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
+import { DataProvider } from "@/context/DataContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -65,9 +66,11 @@ export default function RootLayout() {
           <GestureHandlerRootView>
             <KeyboardProvider>
               <AuthProvider>
-                <CartProvider>
-                  <RootLayoutNav />
-                </CartProvider>
+                <DataProvider>
+                  <CartProvider>
+                    <RootLayoutNav />
+                  </CartProvider>
+                </DataProvider>
               </AuthProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>

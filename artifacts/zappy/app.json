@@ -35,6 +35,9 @@
       "expo-font",
       "expo-web-browser"
     ],
+    "extra": {
+      "REPLIT_DEV_DOMAIN": ""
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

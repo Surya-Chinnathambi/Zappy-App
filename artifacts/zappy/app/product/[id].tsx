@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCart } from "@/context/CartContext";
-import { getProductById } from "@/data/products";
+import { useData, getProductById } from "@/context/DataContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function ProductDetailScreen() {
@@ -21,7 +21,8 @@ export default function ProductDetailScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { items, addToCart, updateQuantity } = useCart();
-  const product = getProductById(id ?? "");
+  const { products } = useData();
+  const product = getProductById(products, id ?? "");
   const cartItem = items.find((i) => i.id === id);
   const quantity = cartItem?.quantity ?? 0;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
@@ -99,11 +100,7 @@ export default function ProductDetailScreen() {
       <View
         style={[
           styles.footer,
-          {
-            backgroundColor: colors.card,
-            borderTopColor: colors.border,
-            paddingBottom: bottomPad + 12,
-          },
+          { backgroundColor: colors.card, borderTopColor: colors.border, paddingBottom: bottomPad + 12 },
         ]}
       >
         <View style={styles.footerPriceCol}>
@@ -112,10 +109,7 @@ export default function ProductDetailScreen() {
         </View>
 
         {quantity === 0 ? (
-          <Pressable
-            onPress={handleAdd}
-            style={[styles.addBtn, { backgroundColor: colors.primary }]}
-          >
+          <Pressable onPress={handleAdd} style={[styles.addBtn, { backgroundColor: colors.primary }]}>
             <Feather name="plus" size={18} color="#fff" />
             <Text style={styles.addBtnText}>Add to Cart</Text>
           </Pressable>
@@ -152,25 +146,10 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   notFound: { textAlign: "center", marginTop: 40, fontSize: 16, fontFamily: "Inter_400Regular" },
   hero: { width: "100%", height: 280, resizeMode: "cover" },
-  backBtn: {
-    position: "absolute",
-    left: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  content: {
-    padding: 20,
-    marginTop: 4,
-  },
+  backBtn: { position: "absolute", left: 16, width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  content: { padding: 20, marginTop: 4 },
   tagRow: { flexDirection: "row", gap: 8, marginBottom: 10 },
-  tag: {
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
+  tag: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
   tagText: { fontSize: 10, fontFamily: "Inter_700Bold", color: "#fff" },
   name: { fontSize: 22, fontFamily: "Inter_700Bold", lineHeight: 30 },
   unit: { fontSize: 14, fontFamily: "Inter_400Regular", marginTop: 4 },
@@ -178,52 +157,17 @@ const styles = StyleSheet.create({
   price: { fontSize: 26, fontFamily: "Inter_700Bold" },
   mrp: { fontSize: 16, fontFamily: "Inter_400Regular", textDecorationLine: "line-through" },
   divider: { height: 1, marginVertical: 16 },
-  deliveryBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
+  deliveryBadge: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
   deliveryText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
   descTitle: { fontSize: 16, fontFamily: "Inter_700Bold", marginBottom: 8 },
   description: { fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 22 },
-  footer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    gap: 16,
-  },
+  footer: { position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingTop: 14, borderTopWidth: 1, gap: 16 },
   footerPriceCol: {},
   footerPriceLabel: { fontSize: 11, fontFamily: "Inter_400Regular" },
   footerPrice: { fontSize: 22, fontFamily: "Inter_700Bold" },
-  addBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 12,
-    paddingVertical: 14,
-    gap: 8,
-  },
+  addBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", borderRadius: 12, paddingVertical: 14, gap: 8 },
   addBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  qtyControl: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderWidth: 2,
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-  },
+  qtyControl: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 2, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 8 },
   qtyBtn: { paddingHorizontal: 12 },
   qtyNum: { fontSize: 20, fontFamily: "Inter_700Bold" },
 });

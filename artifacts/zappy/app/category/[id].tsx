@@ -10,20 +10,21 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/EmptyState";
 import { ProductCard } from "@/components/ProductCard";
-import { categories, getProductsByCategory } from "@/data/products";
+import { useData, getProductsByCategory } from "@/context/DataContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { products, categories } = useData();
   const category = categories.find((c) => c.id === id);
-  const products = getProductsByCategory(id ?? "");
+  const catProducts = getProductsByCategory(products, id ?? "");
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      {products.length === 0 ? (
+      {catProducts.length === 0 ? (
         <EmptyState
           icon="box"
           title="No products"
@@ -32,7 +33,7 @@ export default function CategoryScreen() {
         />
       ) : (
         <FlatList
-          data={products}
+          data={catProducts}
           keyExtractor={(p) => p.id}
           numColumns={2}
           contentContainerStyle={{
@@ -43,17 +44,12 @@ export default function CategoryScreen() {
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             category ? (
-              <View
-                style={[
-                  styles.catHeader,
-                  { backgroundColor: category.color },
-                ]}
-              >
+              <View style={[styles.catHeader, { backgroundColor: category.color }]}>
                 <Text style={[styles.catName, { color: colors.foreground }]}>
                   {category.name}
                 </Text>
                 <Text style={[styles.catCount, { color: colors.mutedForeground }]}>
-                  {products.length} products
+                  {catProducts.length} products
                 </Text>
               </View>
             ) : null
@@ -74,20 +70,9 @@ export default function CategoryScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  catHeader: {
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-  },
+  catHeader: { borderRadius: 12, padding: 16, marginBottom: 16 },
   catName: { fontSize: 20, fontFamily: "Inter_700Bold" },
   catCount: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
-  row: {
-    gap: 12,
-    marginBottom: 12,
-    justifyContent: "flex-start",
-  },
-  cardWrap: {
-    flex: 1,
-    maxWidth: "50%",
-  },
+  row: { gap: 12, marginBottom: 12, justifyContent: "flex-start" },
+  cardWrap: { flex: 1, maxWidth: "50%" },
 });

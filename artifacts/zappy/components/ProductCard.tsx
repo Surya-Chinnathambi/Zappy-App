@@ -10,11 +10,11 @@ import {
   View,
 } from "react-native";
 import { useCart } from "@/context/CartContext";
-import { Product } from "@/data/products";
+import { AppProduct } from "@/context/DataContext";
 import { useColors } from "@/hooks/useColors";
 
 interface ProductCardProps {
-  product: Product;
+  product: AppProduct;
   onPress?: () => void;
   horizontal?: boolean;
 }
@@ -155,10 +155,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     zIndex: 1,
   },
-  discountText: {
-    fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
-  },
+  discountText: { fontSize: 9, fontFamily: "Inter_600SemiBold" },
   tagBadge: {
     position: "absolute",
     top: 8,
@@ -168,102 +165,23 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     zIndex: 1,
   },
-  tagBadgeText: {
-    fontSize: 8,
-    color: "#fff",
-    fontFamily: "Inter_600SemiBold",
-  },
-  image: {
-    width: "100%",
-    height: 110,
-    borderRadius: 8,
-    backgroundColor: "#f5f5f5",
-  },
-  info: {
-    marginTop: 8,
-  },
-  name: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-    lineHeight: 18,
-    minHeight: 36,
-  },
-  unit: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-    marginTop: 2,
-  },
-  bottomRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
-    marginTop: 8,
-  },
-  priceRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginTop: 4,
-  },
-  price: {
-    fontSize: 14,
-    fontFamily: "Inter_700Bold",
-  },
-  mrp: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-    textDecorationLine: "line-through",
-  },
-  addBtn: {
-    borderWidth: 1.5,
-    borderRadius: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-  },
-  addBtnText: {
-    fontSize: 12,
-    fontFamily: "Inter_700Bold",
-  },
-  qtyControl: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1.5,
-    borderRadius: 6,
-    overflow: "hidden",
-  },
-  qtyBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-  },
-  qtyText: {
-    fontSize: 13,
-    fontFamily: "Inter_700Bold",
-    paddingHorizontal: 4,
-  },
-  hCard: {
-    flexDirection: "row",
-    borderRadius: 10,
-    borderWidth: 1,
-    padding: 12,
-    marginBottom: 10,
-    alignItems: "center",
-  },
-  hImage: {
-    width: 70,
-    height: 70,
-    borderRadius: 8,
-    backgroundColor: "#f5f5f5",
-  },
-  hInfo: {
-    flex: 1,
-    paddingHorizontal: 12,
-  },
-  hName: {
-    fontSize: 14,
-    fontFamily: "Inter_500Medium",
-    lineHeight: 20,
-  },
-  hAction: {
-    alignItems: "center",
-  },
+  tagBadgeText: { fontSize: 8, color: "#fff", fontFamily: "Inter_600SemiBold" },
+  image: { width: "100%", height: 110, borderRadius: 8, backgroundColor: "#f5f5f5" },
+  info: { marginTop: 8 },
+  name: { fontSize: 13, fontFamily: "Inter_500Medium", lineHeight: 18, minHeight: 36 },
+  unit: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
+  bottomRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 8 },
+  priceRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
+  price: { fontSize: 14, fontFamily: "Inter_700Bold" },
+  mrp: { fontSize: 11, fontFamily: "Inter_400Regular", textDecorationLine: "line-through" },
+  addBtn: { borderWidth: 1.5, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 5 },
+  addBtnText: { fontSize: 12, fontFamily: "Inter_700Bold" },
+  qtyControl: { flexDirection: "row", alignItems: "center", borderWidth: 1.5, borderRadius: 6, overflow: "hidden" },
+  qtyBtn: { paddingHorizontal: 8, paddingVertical: 5 },
+  qtyText: { fontSize: 13, fontFamily: "Inter_700Bold", paddingHorizontal: 4 },
+  hCard: { flexDirection: "row", borderRadius: 10, borderWidth: 1, padding: 12, marginBottom: 10, alignItems: "center" },
+  hImage: { width: 70, height: 70, borderRadius: 8, backgroundColor: "#f5f5f5" },
+  hInfo: { flex: 1, paddingHorizontal: 12 },
+  hName: { fontSize: 14, fontFamily: "Inter_500Medium", lineHeight: 20 },
+  hAction: { alignItems: "center" },
 });

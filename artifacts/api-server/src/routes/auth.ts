@@ -4,7 +4,7 @@ import { db } from "@workspace/db";
 import { usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { signToken, requireAuth } from "../middlewares/auth.js";
-import { z } from "zod";
+import { z } from "zod/v4";
 
 const router = Router();
 

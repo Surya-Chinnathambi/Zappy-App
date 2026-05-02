@@ -6,9 +6,10 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { Product } from "@/data/products";
+import { AppProduct } from "@/context/DataContext";
+import { apiRequest } from "@/lib/api";
 
-export interface CartItem extends Product {
+export interface CartItem extends AppProduct {
   quantity: number;
 }
 
@@ -16,8 +17,9 @@ export interface Order {
   id: string;
   items: CartItem[];
   total: number;
+  subtotal: number;
   deliveryFee: number;
-  status: "delivered" | "processing" | "out_for_delivery" | "cancelled";
+  status: string;
   date: string;
   address: string;
   estimatedTime?: string;
@@ -26,11 +28,11 @@ export interface Order {
 interface CartContextType {
   items: CartItem[];
   orders: Order[];
-  addToCart: (product: Product) => void;
+  addToCart: (product: AppProduct) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
-  placeOrder: (address: string) => void;
+  placeOrder: (address: string, token: string | null) => Promise<void>;
   itemCount: number;
   subtotal: number;
   deliveryFee: number;
@@ -67,7 +69,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addToCart = useCallback(
-    (product: Product) => {
+    (product: AppProduct) => {
       setItems((prev) => {
         const existing = prev.find((i) => i.id === product.id);
         let updated: CartItem[];
@@ -120,13 +122,64 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const placeOrder = useCallback(
-    (address: string) => {
+    async (address: string, token: string | null) => {
       const sub = items.reduce((s, i) => s + i.price * i.quantity, 0);
+      const fee = DELIVERY_FEE;
+      const tot = sub + fee;
+
+      // Try to place order via API if logged in
+      if (token) {
+        try {
+          const orderItems = items.map((i) => ({
+            id: Number(i.id),
+            name: i.name,
+            price: i.price,
+            quantity: i.quantity,
+            unit: i.unit,
+          }));
+          const result = await apiRequest<{ id: number; status: string; estimatedTime?: string }>(
+            "POST",
+            "/orders",
+            {
+              items: orderItems,
+              subtotal: String(sub),
+              deliveryFee: String(fee),
+              total: String(tot),
+              address,
+              estimatedTime: "10-15 mins",
+            },
+            token
+          );
+          const newOrder: Order = {
+            id: String(result.id),
+            items: [...items],
+            total: tot,
+            subtotal: sub,
+            deliveryFee: fee,
+            status: result.status ?? "processing",
+            date: new Date().toISOString(),
+            address,
+            estimatedTime: result.estimatedTime ?? "10-15 mins",
+          };
+          setOrders((prev) => {
+            const updated = [newOrder, ...prev];
+            saveOrders(updated);
+            return updated;
+          });
+          await clearCart();
+          return;
+        } catch {
+          // Fall through to local order
+        }
+      }
+
+      // Fallback: local order
       const newOrder: Order = {
         id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
         items: [...items],
-        total: sub + DELIVERY_FEE,
-        deliveryFee: DELIVERY_FEE,
+        total: tot,
+        subtotal: sub,
+        deliveryFee: fee,
         status: "processing",
         date: new Date().toISOString(),
         address,
@@ -137,7 +190,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         saveOrders(updated);
         return updated;
       });
-      clearCart();
+      await clearCart();
     },
     [items, clearCart, saveOrders]
   );

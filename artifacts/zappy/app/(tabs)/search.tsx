@@ -11,16 +11,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/EmptyState";
 import { ProductCard } from "@/components/ProductCard";
 import { SearchBar } from "@/components/SearchBar";
-import { products, searchProducts } from "@/data/products";
+import { useData, searchProducts } from "@/context/DataContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function SearchScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
+  const { products } = useData();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
-  const results = query.trim() ? searchProducts(query) : products;
+  const results = query.trim() ? searchProducts(products, query) : products;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -80,27 +81,9 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: {
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    gap: 8,
-  },
-  resultCount: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    paddingTop: 4,
-  },
-  grid: {
-    padding: 16,
-    gap: 12,
-  },
-  row: {
-    gap: 12,
-    justifyContent: "flex-start",
-  },
-  cardWrap: {
-    flex: 1,
-    maxWidth: "50%",
-  },
+  header: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 8 },
+  resultCount: { fontSize: 12, fontFamily: "Inter_400Regular", paddingTop: 4 },
+  grid: { padding: 16, gap: 12 },
+  row: { gap: 12, justifyContent: "flex-start" },
+  cardWrap: { flex: 1, maxWidth: "50%" },
 });

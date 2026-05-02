@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import { categoriesTable } from "@workspace/db";
 import { eq, asc } from "drizzle-orm";
 import { requireAdmin } from "../middlewares/auth.js";
-import { z } from "zod";
+import { z } from "zod/v4";
 
 const router = Router();
 
