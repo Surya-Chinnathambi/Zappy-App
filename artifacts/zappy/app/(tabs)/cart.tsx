@@ -330,6 +330,15 @@ export default function CartScreen() {
                 <Text style={[styles.billLabel, { color: colors.mutedForeground }]}>Delivery Fee</Text>
                 <Text style={[styles.billValue, { color: colors.foreground }]}>₹{deliveryFee}</Text>
               </View>
+              {(() => {
+                const mrpSavings = items.reduce((s, i) => s + Math.max(0, (i.mrp - i.price) * i.quantity), 0);
+                return mrpSavings > 0 ? (
+                  <View style={styles.billRow}>
+                    <Text style={[styles.billLabel, { color: "#16A34A" }]}>Savings on MRP</Text>
+                    <Text style={[styles.billValue, { color: "#16A34A" }]}>−₹{mrpSavings}</Text>
+                  </View>
+                ) : null;
+              })()}
               {appliedCoupon && (
                 <View style={styles.billRow}>
                   <Text style={[styles.billLabel, { color: "#16A34A" }]}>Discount ({appliedCoupon.code})</Text>

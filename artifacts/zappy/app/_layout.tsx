@@ -19,6 +19,7 @@ import { CartProvider } from "@/context/CartContext";
 import { DataProvider } from "@/context/DataContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { RecentlyViewedProvider } from "@/context/RecentlyViewedContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -102,9 +103,11 @@ export default function RootLayout() {
                 <AuthProvider>
                   <DataProvider>
                     <WishlistProvider>
-                      <CartProvider>
-                        <RootLayoutNav />
-                      </CartProvider>
+                      <RecentlyViewedProvider>
+                        <CartProvider>
+                          <RootLayoutNav />
+                        </CartProvider>
+                      </RecentlyViewedProvider>
                     </WishlistProvider>
                   </DataProvider>
                 </AuthProvider>

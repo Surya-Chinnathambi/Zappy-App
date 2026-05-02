@@ -35,6 +35,7 @@ interface CartContextType {
   clearCart: () => void;
   placeOrder: (address: string, token: string | null, couponDiscount?: number) => Promise<void>;
   refreshOrders: (token: string) => Promise<void>;
+  cancelOrder: (orderId: string, token: string | null) => Promise<void>;
   itemCount: number;
   subtotal: number;
   deliveryFee: number;
@@ -122,6 +123,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems([]);
     await AsyncStorage.removeItem(CART_KEY);
   }, []);
+
+  const cancelOrder = useCallback(async (orderId: string, token: string | null) => {
+    if (token) {
+      try {
+        await apiRequest("PATCH", `/orders/${orderId}`, { status: "cancelled" }, token);
+      } catch {}
+    }
+    setOrders((prev) => {
+      const updated = prev.map((o) => o.id === orderId ? { ...o, status: "cancelled" } : o);
+      saveOrders(updated);
+      return updated;
+    });
+  }, [saveOrders]);
 
   // Fetch orders from API when user is logged in
   const refreshOrders = useCallback(async (token: string) => {
@@ -234,6 +248,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         placeOrder,
         refreshOrders,
+        cancelOrder,
         itemCount,
         subtotal,
         deliveryFee,

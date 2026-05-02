@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ProductCard } from "@/components/ProductCard";
 import { useCart } from "@/context/CartContext";
 import { useData, getProductById, searchProducts } from "@/context/DataContext";
+import { useRecentlyViewed } from "@/context/RecentlyViewedContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -90,6 +91,7 @@ export default function ProductDetailScreen() {
   const { items, addToCart, updateQuantity } = useCart();
   const { toggle, isWishlisted } = useWishlist();
   const { products } = useData();
+  const { addRecentlyViewed } = useRecentlyViewed();
   const product = getProductById(products, id ?? "");
   const cartItem = items.find((i) => i.id === id);
   const quantity = cartItem?.quantity ?? 0;
@@ -97,6 +99,10 @@ export default function ProductDetailScreen() {
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
   const [activeImg, setActiveImg] = useState(0);
+
+  useEffect(() => {
+    if (product) addRecentlyViewed(product);
+  }, [product?.id]);
   const flatRef = useRef<FlatList>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
 

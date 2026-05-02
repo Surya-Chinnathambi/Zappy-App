@@ -29,7 +29,10 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
   const discount = Math.round(((product.mrp - product.price) / product.mrp) * 100);
   const wishlisted = isWishlisted(product.id);
 
+  const outOfStock = !product.inStock;
+
   const handleAdd = () => {
+    if (outOfStock) return;
     if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     addToCart(product);
   };
@@ -54,7 +57,7 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
     return (
       <Pressable
         onPress={onPress}
-        style={[styles.hCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+        style={[styles.hCard, { backgroundColor: colors.card, borderColor: colors.border, opacity: outOfStock ? 0.6 : 1 }]}
       >
         <Image source={{ uri: product.image }} style={styles.hImage} />
         <View style={styles.hInfo}>
@@ -70,7 +73,11 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
           </View>
         </View>
         <View style={styles.hAction}>
-          {quantity === 0 ? (
+          {outOfStock ? (
+            <View style={[styles.oosBadgeH, { backgroundColor: "#F3F4F6", borderColor: "#D1D5DB" }]}>
+              <Text style={styles.oosText}>Out of{"\n"}Stock</Text>
+            </View>
+          ) : quantity === 0 ? (
             <Pressable
               onPress={handleAdd}
               style={[styles.addBtn, { borderColor: colors.primary }]}
@@ -96,14 +103,21 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
+      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, opacity: outOfStock ? 0.6 : 1 }]}
     >
-      {discount > 0 && (
+      {outOfStock && (
+        <View style={styles.oosOverlay}>
+          <View style={styles.oosBadge}>
+            <Text style={styles.oosBadgeText}>Out of Stock</Text>
+          </View>
+        </View>
+      )}
+      {!outOfStock && discount > 0 && (
         <View style={[styles.discountBadge, { backgroundColor: colors.tagBg }]}>
           <Text style={[styles.discountText, { color: colors.tagText }]}>{discount}% OFF</Text>
         </View>
       )}
-      {product.tag && (
+      {!outOfStock && product.tag && (
         <View style={[styles.tagBadge, { backgroundColor: colors.primary }]}>
           <Text style={styles.tagBadgeText}>{product.tag.toUpperCase()}</Text>
         </View>
@@ -111,7 +125,7 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
       {/* Wishlist heart */}
       <Pressable onPress={handleWishlist} style={styles.heartBtn} hitSlop={8}>
         <Feather
-          name={wishlisted ? "heart" : "heart"}
+          name="heart"
           size={14}
           color={wishlisted ? "#EF4444" : colors.mutedForeground}
         />
@@ -129,7 +143,11 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
               <Text style={[styles.mrp, { color: colors.mutedForeground }]}>₹{product.mrp}</Text>
             )}
           </View>
-          {quantity === 0 ? (
+          {outOfStock ? (
+            <View style={[styles.oosBtn, { backgroundColor: "#F3F4F6", borderColor: "#D1D5DB" }]}>
+              <Text style={styles.oosBtnText}>Notify</Text>
+            </View>
+          ) : quantity === 0 ? (
             <Pressable
               onPress={handleAdd}
               style={[styles.addBtn, { borderColor: colors.primary }]}
@@ -211,4 +229,11 @@ const styles = StyleSheet.create({
   hInfo: { flex: 1, paddingHorizontal: 12 },
   hName: { fontSize: 14, fontFamily: "Inter_500Medium", lineHeight: 20 },
   hAction: { alignItems: "center" },
+  oosOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 2, alignItems: "center", justifyContent: "flex-start", paddingTop: 8 },
+  oosBadge: { backgroundColor: "rgba(0,0,0,0.65)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
+  oosBadgeText: { color: "#fff", fontSize: 10, fontFamily: "Inter_700Bold" },
+  oosBadgeH: { borderRadius: 6, borderWidth: 1, paddingHorizontal: 6, paddingVertical: 5, alignItems: "center" },
+  oosText: { fontSize: 9, fontFamily: "Inter_600SemiBold", color: "#6B7280", textAlign: "center" },
+  oosBtn: { borderRadius: 6, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 5 },
+  oosBtnText: { fontSize: 10, fontFamily: "Inter_600SemiBold", color: "#6B7280" },
 });

@@ -50,6 +50,7 @@ lib/
 - `POST /api/orders` — place order (requireAuth)
 - `GET /api/orders/mine` — my orders (requireAuth)
 - `GET /api/orders` — all orders (requireAdmin)
+- `PATCH /api/orders/:id` — cancel order (requireAuth, status=cancelled)
 - `PUT /api/orders/:id/status` — update status (requireAdmin)
 
 ### Admin
@@ -69,7 +70,22 @@ lib/
 Key contexts:
 - `AuthContext` — real JWT auth (login/register/logout via API)
 - `DataContext` — fetches products & categories from API on load
-- `CartContext` — cart with AsyncStorage persistence, places orders via API
+- `CartContext` — cart with AsyncStorage persistence, places orders via API; includes `cancelOrder()`
+- `WishlistContext` — wishlist with AsyncStorage persistence
+- `RecentlyViewedContext` — tracks last 8 viewed products, persisted in AsyncStorage
+- `LanguageContext` — i18n (English/Hindi)
+
+App screens: Home, Search, Cart, Orders, Profile, Product Detail, Order Detail, Category, Wishlist, Notifications, Offers, Help/FAQ, Contact Us, Terms, Privacy Policy, Privacy & Security
+
+### Features implemented (Blinkit/Flipkart parity)
+- **Out of Stock**: ProductCard shows "Out of Stock" overlay + "Notify" button instead of ADD when `!product.inStock`
+- **Edit Profile**: pencil icon in user card opens modal to edit name & email, calls `updateUser()`
+- **Cancel Order**: Cancel button in Order Detail for processing/confirmed orders (with confirmation alert + API call)
+- **Rate Delivered Order**: Star rating + optional comment card shown for delivered orders in Order Detail
+- **Recently Viewed**: Tracks products viewed in product detail; shows scrollable row on home screen
+- **Cart MRP Savings**: Bill Details shows "Savings on MRP: −₹X" row in green when applicable
+- **Category Sort**: Sort chips (Default, Price ↑, Price ↓, Discount) + "In Stock" filter in Category screen header
+- **Search Budget Filter**: Price range chips (All, Under ₹50, ₹50–₹200, Above ₹200) in Search header
 
 API base URL: `/api` (web) or `https://$REPLIT_DEV_DOMAIN/api` (native)
 

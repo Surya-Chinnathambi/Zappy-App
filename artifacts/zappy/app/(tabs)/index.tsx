@@ -20,6 +20,7 @@ import { SearchBar } from "@/components/SearchBar";
 import { useCart } from "@/context/CartContext";
 import { useData, getFeaturedProducts, getOfferProducts } from "@/context/DataContext";
 import { useAuth } from "@/context/AuthContext";
+import { useRecentlyViewed } from "@/context/RecentlyViewedContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function HomeScreen() {
@@ -28,6 +29,7 @@ export default function HomeScreen() {
   const { itemCount, total } = useCart();
   const { user, isLoggedIn } = useAuth();
   const { products, categories, loading, error, refresh } = useData();
+  const { recentlyViewed } = useRecentlyViewed();
   const featured = getFeaturedProducts(products);
   const offerProducts = getOfferProducts(products);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
@@ -198,6 +200,28 @@ export default function HomeScreen() {
               </View>
               <FlatList
                 data={offerProducts}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(p) => p.id}
+                renderItem={({ item }) => (
+                  <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
+                )}
+                contentContainerStyle={{ paddingRight: 16 }}
+              />
+            </View>
+          )}
+
+          {/* Recently Viewed */}
+          {recentlyViewed.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🕐 Recently Viewed</Text>
+                <Text style={[styles.productCount, { color: colors.mutedForeground }]}>
+                  {recentlyViewed.length} item{recentlyViewed.length !== 1 ? "s" : ""}
+                </Text>
+              </View>
+              <FlatList
+                data={recentlyViewed}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 keyExtractor={(p) => p.id}

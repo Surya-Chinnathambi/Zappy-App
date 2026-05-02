@@ -85,6 +85,32 @@ export default function ProfileScreen() {
   const [showRateModal, setShowRateModal] = useState(false);
   const [ratingStars, setRatingStars] = useState(0);
   const [ratingDone, setRatingDone] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [editLoading, setEditLoading] = useState(false);
+
+  const openEditModal = () => {
+    setEditName(user?.name ?? "");
+    setEditEmail(user?.email ?? "");
+    setShowEditModal(true);
+  };
+
+  const saveProfile = async () => {
+    if (!editName.trim()) {
+      Alert.alert("Name required", "Please enter your name.");
+      return;
+    }
+    setEditLoading(true);
+    try {
+      await updateUser({ name: editName.trim(), email: editEmail.trim() || undefined });
+      setShowEditModal(false);
+    } catch {
+      Alert.alert("Error", "Could not update profile. Please try again.");
+    } finally {
+      setEditLoading(false);
+    }
+  };
 
   const handleAuth = async () => {
     setAuthError("");
@@ -197,7 +223,12 @@ export default function ProfileScreen() {
           </View>
           {isLoggedIn && user ? (
             <View style={styles.userInfo}>
-              <Text style={styles.userName}>{user.name}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Text style={styles.userName}>{user.name}</Text>
+                <Pressable onPress={openEditModal} hitSlop={8} style={styles.editProfileBtn}>
+                  <Feather name="edit-2" size={13} color="rgba(255,255,255,0.85)" />
+                </Pressable>
+              </View>
               <Text style={styles.userPhone}>+91 {user.phone}</Text>
               {user.email ? <Text style={styles.userEmail}>{user.email}</Text> : null}
               {user.role !== "customer" && (
@@ -480,6 +511,49 @@ export default function ProfileScreen() {
         </View>
       </Modal>
 
+      {/* Edit Profile Modal */}
+      <Modal visible={showEditModal} animationType="slide" transparent onRequestClose={() => setShowEditModal(false)}>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
+            <View style={styles.modalHandle} />
+            <View style={[styles.modalHero, { backgroundColor: colors.primary }]}>
+              <Text style={styles.modalHeroTitle}>Edit Profile</Text>
+              <Text style={styles.modalHeroSub}>Update your name and email</Text>
+            </View>
+            <View style={styles.modalBody}>
+              <Text style={[styles.modalTitle, { color: colors.foreground }]}>Your Details</Text>
+              <TextInput
+                style={[styles.input, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]}
+                placeholder="Full name *"
+                placeholderTextColor={colors.mutedForeground}
+                value={editName}
+                onChangeText={setEditName}
+                autoCapitalize="words"
+              />
+              <TextInput
+                style={[styles.input, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]}
+                placeholder="Email (optional)"
+                placeholderTextColor={colors.mutedForeground}
+                value={editEmail}
+                onChangeText={setEditEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+              <Pressable
+                onPress={saveProfile}
+                disabled={editLoading}
+                style={[styles.loginSubmitBtn, { backgroundColor: editLoading ? colors.mutedForeground : colors.primary }]}
+              >
+                <Text style={styles.loginSubmitText}>{editLoading ? "Saving..." : "Save Changes"}</Text>
+              </Pressable>
+              <Pressable onPress={() => setShowEditModal(false)} style={[styles.cancelConfirmBtn, { backgroundColor: colors.muted }]}>
+                <Text style={[styles.cancelConfirmText, { color: colors.foreground }]}>Cancel</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       {/* Auth Modal */}
       <Modal visible={showAuthModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
@@ -602,6 +676,7 @@ const styles = StyleSheet.create({
   userEmail: { fontSize: 13, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.7)", marginTop: 1 },
   guestSub: { fontSize: 13, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.7)", marginTop: 2, marginBottom: 8 },
   roleBadge: { marginTop: 6, backgroundColor: "rgba(255,255,255,0.2)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, alignSelf: "flex-start" },
+  editProfileBtn: { width: 26, height: 26, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
   roleText: { fontSize: 10, fontFamily: "Inter_700Bold", color: "#fff" },
   authBtns: { flexDirection: "row", gap: 8, marginTop: 4 },
   loginBtn: { borderWidth: 1.5, borderColor: "#fff", borderRadius: 8, paddingHorizontal: 16, paddingVertical: 7 },

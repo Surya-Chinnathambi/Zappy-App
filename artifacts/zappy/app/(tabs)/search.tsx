@@ -18,6 +18,13 @@ import { useData, searchProducts } from "@/context/DataContext";
 import { useColors } from "@/hooks/useColors";
 
 type SortKey = "relevance" | "price_asc" | "price_desc" | "discount";
+type BudgetKey = "all" | "under50" | "50to200" | "above200";
+const BUDGET_OPTIONS: { key: BudgetKey; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "under50", label: "Under ₹50" },
+  { key: "50to200", label: "₹50–₹200" },
+  { key: "above200", label: "Above ₹200" },
+];
 
 const SORT_OPTIONS: { key: SortKey; label: string; icon: string }[] = [
   { key: "relevance", label: "Relevance", icon: "trending-up" },
@@ -33,14 +40,16 @@ export default function SearchScreen() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("relevance");
   const [showSort, setShowSort] = useState(false);
+  const [budgetKey, setBudgetKey] = useState<BudgetKey>("all");
   const { products, categories } = useData();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
   const results = useMemo(() => {
     let list = query.trim() ? searchProducts(products, query) : products;
-    if (selectedCategory) {
-      list = list.filter((p) => p.categoryId === selectedCategory);
-    }
+    if (selectedCategory) list = list.filter((p) => p.categoryId === selectedCategory);
+    if (budgetKey === "under50") list = list.filter((p) => p.price < 50);
+    else if (budgetKey === "50to200") list = list.filter((p) => p.price >= 50 && p.price <= 200);
+    else if (budgetKey === "above200") list = list.filter((p) => p.price > 200);
     switch (sortKey) {
       case "price_asc":
         return [...list].sort((a, b) => a.price - b.price);
@@ -51,7 +60,7 @@ export default function SearchScreen() {
       default:
         return list;
     }
-  }, [query, products, selectedCategory, sortKey]);
+  }, [query, products, selectedCategory, sortKey, budgetKey]);
 
   const activeSort = SORT_OPTIONS.find((s) => s.key === sortKey)!;
 
@@ -97,6 +106,22 @@ export default function SearchScreen() {
             })}
           </ScrollView>
         )}
+
+        {/* Budget filter chips */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+          {BUDGET_OPTIONS.map((opt) => {
+            const active = budgetKey === opt.key;
+            return (
+              <Pressable
+                key={opt.key}
+                onPress={() => setBudgetKey(opt.key)}
+                style={[styles.chip, { backgroundColor: active ? "#F97316" : colors.muted, borderColor: active ? "#F97316" : colors.border }]}
+              >
+                <Text style={[styles.chipText, { color: active ? "#fff" : colors.mutedForeground }]}>{opt.label}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
 
         {/* Sort + result count row */}
         <View style={styles.sortRow}>

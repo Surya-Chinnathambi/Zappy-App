@@ -1,15 +1,19 @@
 import { Feather } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import {
+  Alert,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -31,10 +35,49 @@ export default function OrderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { orders, addToCart } = useCart();
+  const { orders, addToCart, cancelOrder } = useCart();
+  const { token } = useAuth();
   const order = orders.find((o) => o.id === id);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const [ratingStars, setRatingStars] = useState(0);
+  const [ratingComment, setRatingComment] = useState("");
+  const [ratingSubmitted, setRatingSubmitted] = useState(false);
+  const [showRateModal, setShowRateModal] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+
+  const handleCancel = () => {
+    Alert.alert(
+      "Cancel Order",
+      "Are you sure you want to cancel this order?",
+      [
+        { text: "Keep Order", style: "cancel" },
+        {
+          text: "Cancel Order",
+          style: "destructive",
+          onPress: async () => {
+            setCancelling(true);
+            try {
+              await cancelOrder(order!.id, token);
+            } finally {
+              setCancelling(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const submitRating = () => {
+    if (ratingStars === 0) {
+      Alert.alert("Select Rating", "Please tap a star to rate your order.");
+      return;
+    }
+    setRatingSubmitted(true);
+    setShowRateModal(false);
+    Alert.alert("Thank You! 🎉", "Your feedback helps us improve. We're glad you ordered with Zappy!");
+  };
 
   if (!order) {
     return (
@@ -239,6 +282,67 @@ export default function OrderDetailScreen() {
           </View>
         </View>
 
+        {/* Rate Delivered Order */}
+        {order.status === "delivered" && (
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            {ratingSubmitted ? (
+              <View style={styles.ratedRow}>
+                <Feather name="check-circle" size={20} color="#16A34A" />
+                <View>
+                  <Text style={[styles.ratedTitle, { color: colors.foreground }]}>Thanks for your rating!</Text>
+                  <Text style={[styles.ratedSub, { color: colors.mutedForeground }]}>
+                    {"★".repeat(ratingStars)}{"☆".repeat(5 - ratingStars)} — We appreciate your feedback.
+                  </Text>
+                </View>
+              </View>
+            ) : (
+              <>
+                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Rate this Delivery</Text>
+                <Text style={[styles.rateSubtitle, { color: colors.mutedForeground }]}>How was your experience?</Text>
+                <View style={styles.starsRow}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Pressable key={star} onPress={() => setRatingStars(star)} hitSlop={6}>
+                      <Text style={[styles.star, { color: star <= ratingStars ? "#F59E0B" : colors.border }]}>★</Text>
+                    </Pressable>
+                  ))}
+                </View>
+                {ratingStars > 0 && (
+                  <TextInput
+                    style={[styles.ratingInput, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]}
+                    placeholder="Add a comment (optional)..."
+                    placeholderTextColor={colors.mutedForeground}
+                    value={ratingComment}
+                    onChangeText={setRatingComment}
+                    multiline
+                    numberOfLines={2}
+                  />
+                )}
+                <Pressable
+                  onPress={submitRating}
+                  style={[styles.rateSubmitBtn, { backgroundColor: ratingStars > 0 ? colors.primary : colors.muted }]}
+                >
+                  <Feather name="star" size={14} color={ratingStars > 0 ? "#fff" : colors.mutedForeground} />
+                  <Text style={[styles.rateSubmitText, { color: ratingStars > 0 ? "#fff" : colors.mutedForeground }]}>
+                    Submit Rating
+                  </Text>
+                </Pressable>
+              </>
+            )}
+          </View>
+        )}
+
+        {/* Cancel Order button */}
+        {(order.status === "processing" || order.status === "confirmed") && (
+          <Pressable
+            onPress={handleCancel}
+            disabled={cancelling}
+            style={[styles.cancelOrderBtn, { borderColor: "#EF4444", opacity: cancelling ? 0.5 : 1 }]}
+          >
+            <Feather name="x-circle" size={16} color="#EF4444" />
+            <Text style={styles.cancelOrderText}>{cancelling ? "Cancelling..." : "Cancel Order"}</Text>
+          </Pressable>
+        )}
+
         {/* Reorder button */}
         <Pressable
           onPress={handleReorder}
@@ -248,6 +352,29 @@ export default function OrderDetailScreen() {
           <Text style={styles.reorderText}>Order Again</Text>
         </Pressable>
       </ScrollView>
+
+      {/* Rate modal (bottom sheet style) */}
+      <Modal visible={showRateModal} animationType="slide" transparent onRequestClose={() => setShowRateModal(false)}>
+        <View style={styles.rateModalOverlay}>
+          <View style={[styles.rateModalSheet, { backgroundColor: colors.card }]}>
+            <View style={styles.rateModalHandle} />
+            <Text style={[styles.rateModalTitle, { color: colors.foreground }]}>Rate Your Order</Text>
+            <View style={styles.starsRow}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Pressable key={star} onPress={() => setRatingStars(star)} hitSlop={8}>
+                  <Text style={[styles.star, { color: star <= ratingStars ? "#F59E0B" : colors.border }]}>★</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Pressable onPress={submitRating} style={[styles.rateSubmitBtn, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.rateSubmitText, { color: "#fff" }]}>Submit</Text>
+            </Pressable>
+            <Pressable onPress={() => setShowRateModal(false)}>
+              <Text style={[styles.rateModalCancel, { color: colors.mutedForeground }]}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -301,4 +428,20 @@ const styles = StyleSheet.create({
   billTotalValue: { fontSize: 16, fontFamily: "Inter_700Bold" },
   reorderBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 12, paddingVertical: 14, marginHorizontal: 16, marginTop: 16 },
   reorderText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  cancelOrderBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 12, borderWidth: 1.5, paddingVertical: 13, marginHorizontal: 16, marginTop: 10 },
+  cancelOrderText: { color: "#EF4444", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  starsRow: { flexDirection: "row", gap: 6, marginVertical: 12, justifyContent: "center" },
+  star: { fontSize: 36 },
+  rateSubtitle: { fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 4 },
+  ratingInput: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, fontFamily: "Inter_400Regular", marginBottom: 10 },
+  rateSubmitBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 10, paddingVertical: 12 },
+  rateSubmitText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  ratedRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  ratedTitle: { fontSize: 14, fontFamily: "Inter_700Bold" },
+  ratedSub: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 3 },
+  rateModalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
+  rateModalSheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 24, gap: 16 },
+  rateModalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "#E5E7EB", alignSelf: "center", marginBottom: 4 },
+  rateModalTitle: { fontSize: 18, fontFamily: "Inter_700Bold", textAlign: "center" },
+  rateModalCancel: { textAlign: "center", fontSize: 14, fontFamily: "Inter_500Medium", paddingVertical: 8 },
 });
