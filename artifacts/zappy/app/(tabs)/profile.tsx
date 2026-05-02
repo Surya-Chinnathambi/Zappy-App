@@ -42,6 +42,9 @@ export default function ProfileScreen() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [editAddress, setEditAddress] = useState(user?.address ?? "");
+  const [showRateModal, setShowRateModal] = useState(false);
+  const [ratingStars, setRatingStars] = useState(0);
+  const [ratingDone, setRatingDone] = useState(false);
 
   const { updateUser } = useAuth();
 
@@ -245,23 +248,23 @@ export default function ProfileScreen() {
             label="Notifications"
             onPress={() => router.push("/notifications")}
           />
-          <MenuItem icon="shield" label="Privacy & Security" onPress={() => {}} />
+          <MenuItem icon="shield" label="Privacy & Security" onPress={() => router.push("/privacy-security" as any)} />
         </View>
 
         {/* Support section */}
         <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Support</Text>
-          <MenuItem icon="help-circle" label="Help & FAQ" onPress={() => {}} />
-          <MenuItem icon="message-circle" label="Contact Us" onPress={() => {}} />
-          <MenuItem icon="star" label="Rate the App" onPress={() => {}} />
+          <MenuItem icon="help-circle" label="Help & FAQ" onPress={() => router.push("/help-faq" as any)} />
+          <MenuItem icon="message-circle" label="Contact Us" onPress={() => router.push("/contact-us" as any)} />
+          <MenuItem icon="star" label="Rate the App" onPress={() => { setRatingStars(0); setRatingDone(false); setShowRateModal(true); }} />
         </View>
 
         {/* About section */}
         <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>About</Text>
           <MenuItem icon="info" label="App Version" value="1.0.0" />
-          <MenuItem icon="file-text" label="Terms & Conditions" onPress={() => {}} />
-          <MenuItem icon="lock" label="Privacy Policy" onPress={() => {}} />
+          <MenuItem icon="file-text" label="Terms & Conditions" onPress={() => router.push("/terms" as any)} />
+          <MenuItem icon="lock" label="Privacy Policy" onPress={() => router.push("/privacy-policy" as any)} />
         </View>
 
         {/* Logout */}
@@ -327,6 +330,73 @@ export default function ProfileScreen() {
             <Pressable onPress={() => setShowAddressModal(false)} style={styles.cancelBtn}>
               <Text style={[styles.cancelBtnText, { color: colors.mutedForeground }]}>Cancel</Text>
             </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Rate the App Modal */}
+      <Modal visible={showRateModal} animationType="fade" transparent>
+        <View style={styles.confirmOverlay}>
+          <View style={[styles.confirmSheet, { backgroundColor: colors.card }]}>
+            {ratingDone ? (
+              <>
+                <Text style={{ fontSize: 52 }}>🎉</Text>
+                <Text style={[styles.confirmTitle, { color: colors.foreground }]}>Thank You!</Text>
+                <Text style={[styles.confirmDesc, { color: colors.mutedForeground }]}>
+                  Your feedback means the world to us. We'll keep making Zappy better for you!
+                </Text>
+                <Pressable
+                  onPress={() => setShowRateModal(false)}
+                  style={[styles.confirmBtn, { backgroundColor: colors.primary }]}
+                >
+                  <Text style={styles.confirmBtnText}>Close</Text>
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <Text style={{ fontSize: 52 }}>⭐</Text>
+                <Text style={[styles.confirmTitle, { color: colors.foreground }]}>Rate Zappy</Text>
+                <Text style={[styles.confirmDesc, { color: colors.mutedForeground }]}>
+                  How would you rate your experience with Zappy?
+                </Text>
+                <View style={{ flexDirection: "row", gap: 10, marginBottom: 8 }}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Pressable
+                      key={star}
+                      onPress={() => {
+                        setRatingStars(star);
+                        if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      }}
+                    >
+                      <Text style={{ fontSize: 36 }}>{star <= ratingStars ? "⭐" : "☆"}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+                {ratingStars > 0 && (
+                  <Text style={[{ fontSize: 14, fontFamily: "Inter_500Medium", marginBottom: 4 }, { color: colors.mutedForeground }]}>
+                    {ratingStars === 5 ? "Excellent! 🚀" : ratingStars === 4 ? "Great! 😊" : ratingStars === 3 ? "Good 👍" : ratingStars === 2 ? "Fair 🤔" : "Poor 😔"}
+                  </Text>
+                )}
+                <Pressable
+                  onPress={() => {
+                    if (ratingStars === 0) return;
+                    if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                    setRatingDone(true);
+                  }}
+                  style={[styles.confirmBtn, { backgroundColor: ratingStars > 0 ? colors.primary : colors.muted, marginTop: 8 }]}
+                >
+                  <Text style={[styles.confirmBtnText, { color: ratingStars > 0 ? "#fff" : colors.mutedForeground }]}>
+                    Submit Rating
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setShowRateModal(false)}
+                  style={[styles.cancelConfirmBtn, { backgroundColor: colors.muted }]}
+                >
+                  <Text style={[styles.cancelConfirmText, { color: colors.foreground }]}>Cancel</Text>
+                </Pressable>
+              </>
+            )}
           </View>
         </View>
       </Modal>
