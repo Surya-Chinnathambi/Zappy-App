@@ -12,7 +12,7 @@ import { api, Stats } from "@/lib/api";
 import { formatCurrency, formatDate, ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
-const ZAPPY_APP_URL = `https://${window.location.hostname.replace(/\/admin.*/, "")}/`;
+const ZAPPY_APP_URL = "/";
 
 const STATUS_ICON: Record<string, any> = {
   processing: AlertCircle,

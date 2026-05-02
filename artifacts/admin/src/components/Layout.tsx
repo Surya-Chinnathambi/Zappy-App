@@ -90,7 +90,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           )}
         </div>
         <a
-          href={`https://${window.location.hostname.replace(/\/admin.*/, "")}/`}
+          href="/"
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
