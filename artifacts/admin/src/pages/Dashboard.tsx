@@ -143,8 +143,6 @@ export function Dashboard() {
         <div className="flex items-center gap-2 flex-wrap">
           <a
             href={ZAPPY_APP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             className="flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl px-4 py-2.5 text-sm font-semibold hover:bg-emerald-100 transition-colors"
           >
             <ExternalLink size={15} />
@@ -365,8 +363,6 @@ export function Dashboard() {
           </div>
           <a
             href={ZAPPY_APP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             className="mt-4 flex items-center gap-2 bg-white/20 hover:bg-white/30 transition-colors rounded-xl px-4 py-2.5 text-sm font-semibold w-fit"
           >
             <ExternalLink size={14} />

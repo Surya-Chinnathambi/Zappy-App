@@ -91,8 +91,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
         <a
           href="/"
-          target="_blank"
-          rel="noopener noreferrer"
           className={cn(
             "flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-emerald-600 hover:bg-emerald-500/10 transition-colors",
             collapsed ? "justify-center" : ""

@@ -87,7 +87,8 @@ export default function ProfileScreen() {
   };
 
   const openAdminPanel = () => {
-    Linking.openURL(ADMIN_URL);
+    const url = token ? `${ADMIN_URL}?token=${encodeURIComponent(token)}` : ADMIN_URL;
+    Linking.openURL(url);
   };
 
   const openModal = (m: LoginMode) => {
