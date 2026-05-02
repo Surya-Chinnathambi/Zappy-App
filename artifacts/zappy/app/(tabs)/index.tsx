@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AdsCarousel } from "@/components/AdsCarousel";
 import { BannerCarousel } from "@/components/BannerCarousel";
 import { ProductCard } from "@/components/ProductCard";
 import { SearchBar } from "@/components/SearchBar";
@@ -110,6 +111,11 @@ export default function HomeScreen() {
           {/* Banner */}
           <View style={styles.section}>
             <BannerCarousel />
+          </View>
+
+          {/* Ads */}
+          <View style={styles.section}>
+            <AdsCarousel />
           </View>
 
           {/* Categories */}
