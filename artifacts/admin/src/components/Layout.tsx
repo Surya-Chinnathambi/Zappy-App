@@ -1,7 +1,7 @@
 import { Link, useRoute, useLocation } from "wouter";
 import {
   LayoutDashboard, Package, Tag, ShoppingBag, Users, LogOut, Zap,
-  Menu, X, ChevronRight, Megaphone,
+  Menu, X, ChevronRight, Megaphone, ExternalLink,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -89,6 +89,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
           )}
         </div>
+        <a
+          href={`https://${window.location.hostname.replace(/\/admin.*/, "")}/`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            "flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-emerald-600 hover:bg-emerald-500/10 transition-colors",
+            collapsed ? "justify-center" : ""
+          )}
+          title={collapsed ? "View App" : undefined}
+        >
+          <ExternalLink size={17} />
+          {!collapsed && "View App"}
+        </a>
         <button
           onClick={logout}
           className={cn(

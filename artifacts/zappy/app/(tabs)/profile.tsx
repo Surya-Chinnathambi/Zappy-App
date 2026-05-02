@@ -17,6 +17,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useColors } from "@/hooks/useColors";
+import { useLanguage } from "@/context/LanguageContext";
+import { Language } from "@/lib/i18n";
 
 type LoginMode = "login" | "register";
 
@@ -27,6 +29,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { user, isLoggedIn, login, register, logout } = useAuth();
   const { orders } = useCart();
+  const { language, setLanguage, t } = useLanguage();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
@@ -145,7 +148,7 @@ export default function ProfileScreen() {
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Profile</Text>
+        <Text style={[styles.headerTitle, { color: colors.foreground }]}>{t("profile")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: bottomPad + 90 }} showsVerticalScrollIndicator={false}>
@@ -169,14 +172,14 @@ export default function ProfileScreen() {
             </View>
           ) : (
             <View style={styles.userInfo}>
-              <Text style={styles.userName}>Guest User</Text>
-              <Text style={styles.guestSub}>Login to access all features</Text>
+              <Text style={styles.userName}>{t("guestUser")}</Text>
+              <Text style={styles.guestSub}>{t("loginToAccess")}</Text>
               <View style={styles.authBtns}>
                 <Pressable onPress={() => openModal("login")} style={styles.loginBtn}>
-                  <Text style={styles.loginBtnText}>Login</Text>
+                  <Text style={styles.loginBtnText}>{t("login")}</Text>
                 </Pressable>
                 <Pressable onPress={() => openModal("register")} style={styles.registerBtn}>
-                  <Text style={styles.registerBtnText}>Sign Up</Text>
+                  <Text style={styles.registerBtnText}>{t("signUp")}</Text>
                 </Pressable>
               </View>
             </View>
@@ -186,9 +189,9 @@ export default function ProfileScreen() {
         {/* Stats */}
         <View style={styles.statsRow}>
           {[
-            { label: "Orders", value: orders.length.toString(), icon: "package" },
-            { label: "Delivered", value: deliveredCount.toString(), icon: "check-circle" },
-            { label: "Savings", value: `₹${savings}`, icon: "tag" },
+            { label: t("orders"), value: orders.length.toString(), icon: "package" },
+            { label: t("delivered"), value: deliveredCount.toString(), icon: "check-circle" },
+            { label: t("saving"), value: `₹${savings}`, icon: "tag" },
           ].map((s) => (
             <View key={s.label} style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Feather name={s.icon as any} size={20} color={colors.primary} />
@@ -201,76 +204,84 @@ export default function ProfileScreen() {
         {/* Admin Panel section (only for admin/superadmin) */}
         {isAdmin && (
           <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Administration</Text>
-            <MenuItem
-              icon="settings"
-              label="Admin Panel"
-              highlight
-              onPress={openAdminPanel}
-            />
+            <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>{t("administration")}</Text>
+            <MenuItem icon="settings" label={t("adminPanel")} highlight onPress={openAdminPanel} />
           </View>
         )}
 
         {/* Shopping section */}
         <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Shopping</Text>
-          <MenuItem
-            icon="heart"
-            label="Wishlist"
-            onPress={() => router.push("/wishlist")}
-          />
-          <MenuItem
-            icon="tag"
-            label="Offers & Coupons"
-            onPress={() => router.push("/offers")}
-          />
-          <MenuItem
-            icon="package"
-            label="My Orders"
-            onPress={() => router.push("/(tabs)/orders")}
-            badge={activeOrderCount}
-          />
+          <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>{t("shopping")}</Text>
+          <MenuItem icon="heart" label={t("wishlist")} onPress={() => router.push("/wishlist")} />
+          <MenuItem icon="tag" label={t("offersAndCoupons")} onPress={() => router.push("/offers")} />
+          <MenuItem icon="package" label={t("myOrders")} onPress={() => router.push("/(tabs)/orders")} badge={activeOrderCount} />
         </View>
 
         {/* Account section */}
         <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Account</Text>
+          <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>{t("account")}</Text>
           {isLoggedIn && user && (
             <MenuItem
               icon="map-pin"
-              label="Delivery Address"
-              value={user.address ?? "Not set"}
+              label={t("deliveryAddress")}
+              value={user.address ?? t("notSet")}
               onPress={() => { setEditAddress(user.address ?? ""); setShowAddressModal(true); }}
             />
           )}
-          <MenuItem
-            icon="bell"
-            label="Notifications"
-            onPress={() => router.push("/notifications")}
-          />
-          <MenuItem icon="shield" label="Privacy & Security" onPress={() => router.push("/privacy-security" as any)} />
+          <MenuItem icon="bell" label={t("notifications")} onPress={() => router.push("/notifications")} />
+          <MenuItem icon="shield" label={t("privacySecurity")} onPress={() => router.push("/privacy-security" as any)} />
+
+          {/* Language selector */}
+          <View style={[styles.menuItem, { borderBottomColor: colors.border, borderBottomWidth: 0 }]}>
+            <View style={[styles.menuIcon, { backgroundColor: colors.primary + "20" }]}>
+              <Feather name="globe" size={18} color={colors.primary} />
+            </View>
+            <Text style={[styles.menuLabel, { color: colors.foreground }]}>{t("language")}</Text>
+            <View style={styles.langToggle}>
+              {(["en", "ta"] as Language[]).map((lang) => (
+                <Pressable
+                  key={lang}
+                  onPress={() => {
+                    setLanguage(lang);
+                    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }}
+                  style={[
+                    styles.langBtn,
+                    {
+                      backgroundColor: language === lang ? colors.primary : colors.muted,
+                      borderColor: language === lang ? colors.primary : colors.border,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.langBtnText, { color: language === lang ? "#fff" : colors.mutedForeground }]}>
+                    {lang === "en" ? "EN" : "தமிழ்"}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
         </View>
 
         {/* Support section */}
         <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Support</Text>
-          <MenuItem icon="help-circle" label="Help & FAQ" onPress={() => router.push("/help-faq" as any)} />
-          <MenuItem icon="message-circle" label="Contact Us" onPress={() => router.push("/contact-us" as any)} />
-          <MenuItem icon="star" label="Rate the App" onPress={() => { setRatingStars(0); setRatingDone(false); setShowRateModal(true); }} />
+          <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>{t("support")}</Text>
+          <MenuItem icon="help-circle" label={t("helpFaq")} onPress={() => router.push("/help-faq" as any)} />
+          <MenuItem icon="message-circle" label={t("contactUs")} onPress={() => router.push("/contact-us" as any)} />
+          <MenuItem icon="star" label={t("rateApp")} onPress={() => { setRatingStars(0); setRatingDone(false); setShowRateModal(true); }} />
         </View>
 
         {/* About section */}
         <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>About</Text>
-          <MenuItem icon="info" label="App Version" value="1.0.0" />
-          <MenuItem icon="file-text" label="Terms & Conditions" onPress={() => router.push("/terms" as any)} />
-          <MenuItem icon="lock" label="Privacy Policy" onPress={() => router.push("/privacy-policy" as any)} />
+          <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>{t("about")}</Text>
+          <MenuItem icon="info" label={t("appVersion")} value="1.0.0" />
+          <MenuItem icon="file-text" label={t("terms")} onPress={() => router.push("/terms" as any)} />
+          <MenuItem icon="lock" label={t("privacyPolicy")} onPress={() => router.push("/privacy-policy" as any)} />
         </View>
 
         {/* Logout */}
         {isLoggedIn && (
           <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <MenuItem icon="log-out" label="Logout" onPress={handleLogout} danger />
+            <MenuItem icon="log-out" label={t("logout")} onPress={handleLogout} danger />
           </View>
         )}
       </ScrollView>
@@ -492,9 +503,9 @@ export default function ProfileScreen() {
                 style={styles.switchBtn}
               >
                 <Text style={[styles.switchText, { color: colors.mutedForeground }]}>
-                  {mode === "login" ? "Don't have an account? " : "Already have an account? "}
+                  {mode === "login" ? t("dontHaveAccount") : t("alreadyHaveAccount")}
                   <Text style={{ color: colors.primary, fontFamily: "Inter_700Bold" }}>
-                    {mode === "login" ? "Sign Up" : "Login"}
+                    {mode === "login" ? t("signUp") : t("login")}
                   </Text>
                 </Text>
               </Pressable>
@@ -575,6 +586,9 @@ const styles = StyleSheet.create({
   cancelBtn: { alignItems: "center", padding: 8 },
   cancelBtnText: { fontSize: 14, fontFamily: "Inter_400Regular" },
   addressInput: { borderRadius: 10, borderWidth: 1, padding: 12, fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 80, textAlignVertical: "top", marginBottom: 16 },
+  langToggle: { flexDirection: "row", gap: 6 },
+  langBtn: { borderRadius: 8, borderWidth: 1.5, paddingHorizontal: 10, paddingVertical: 5 },
+  langBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
   saveBtn: { borderRadius: 10, paddingVertical: 14, alignItems: "center", marginBottom: 8 },
   saveBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
 });

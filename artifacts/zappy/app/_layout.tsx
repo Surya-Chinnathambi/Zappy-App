@@ -18,6 +18,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { DataProvider } from "@/context/DataContext";
 import { WishlistProvider } from "@/context/WishlistContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -51,6 +52,26 @@ function RootLayoutNav() {
         name="wishlist"
         options={{ headerShown: false, presentation: "card" }}
       />
+      <Stack.Screen
+        name="help-faq"
+        options={{ headerShown: false, presentation: "card" }}
+      />
+      <Stack.Screen
+        name="contact-us"
+        options={{ headerShown: false, presentation: "card" }}
+      />
+      <Stack.Screen
+        name="privacy-security"
+        options={{ headerShown: false, presentation: "card" }}
+      />
+      <Stack.Screen
+        name="terms"
+        options={{ headerShown: false, presentation: "card" }}
+      />
+      <Stack.Screen
+        name="privacy-policy"
+        options={{ headerShown: false, presentation: "card" }}
+      />
     </Stack>
   );
 }
@@ -77,15 +98,17 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView>
             <KeyboardProvider>
-              <AuthProvider>
-                <DataProvider>
-                  <WishlistProvider>
-                    <CartProvider>
-                      <RootLayoutNav />
-                    </CartProvider>
-                  </WishlistProvider>
-                </DataProvider>
-              </AuthProvider>
+              <LanguageProvider>
+                <AuthProvider>
+                  <DataProvider>
+                    <WishlistProvider>
+                      <CartProvider>
+                        <RootLayoutNav />
+                      </CartProvider>
+                    </WishlistProvider>
+                  </DataProvider>
+                </AuthProvider>
+              </LanguageProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>
         </QueryClientProvider>
