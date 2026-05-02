@@ -32,9 +32,11 @@ export default function CartScreen() {
   const { items, updateQuantity, placeOrder, subtotal, deliveryFee, total } = useCart();
   const { user, token, isLoggedIn } = useAuth();
   const [showAddressModal, setShowAddressModal] = useState(false);
-  const [address, setAddress] = useState(user?.address ?? "");
-  const [tempAddress, setTempAddress] = useState(address);
+  const [addressOverride, setAddressOverride] = useState<string | null>(null);
+  const address = addressOverride ?? user?.address ?? "";
+  const [tempAddress, setTempAddress] = useState("");
   const [placing, setPlacing] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "upi" | "card">("cod");
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number; label: string } | null>(null);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
@@ -153,6 +155,7 @@ export default function CartScreen() {
             {/* Delivery address */}
             <Pressable
               onPress={() => { setTempAddress(address); setShowAddressModal(true); }}
+
               style={[
                 styles.addressCard,
                 {
@@ -299,12 +302,36 @@ export default function CartScreen() {
               </View>
             </View>
 
-            {/* Payment note */}
-            <View style={[styles.paymentNote, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Feather name="credit-card" size={14} color={colors.mutedForeground} />
-              <Text style={[styles.paymentNoteText, { color: colors.mutedForeground }]}>
-                Cash on Delivery / Pay on arrival
-              </Text>
+            {/* Payment method */}
+            <View style={[styles.couponCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.couponHeader}>
+                <Feather name="credit-card" size={16} color={colors.primary} />
+                <Text style={[styles.couponTitle, { color: colors.foreground }]}>Payment Method</Text>
+              </View>
+              {(["cod", "upi", "card"] as const).map((method) => {
+                const labels = { cod: "Cash on Delivery", upi: "UPI / QR Pay", card: "Credit / Debit Card" };
+                const icons = { cod: "dollar-sign", upi: "smartphone", card: "credit-card" };
+                const descs = { cod: "Pay when your order arrives", upi: "Pay via any UPI app", card: "Visa, Mastercard, RuPay" };
+                const active = paymentMethod === method;
+                return (
+                  <Pressable
+                    key={method}
+                    onPress={() => setPaymentMethod(method)}
+                    style={[styles.paymentOption, { borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary + "08" : "transparent" }]}
+                  >
+                    <View style={[styles.paymentIcon, { backgroundColor: active ? colors.primary : colors.muted }]}>
+                      <Feather name={icons[method] as any} size={15} color={active ? "#fff" : colors.mutedForeground} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.paymentLabel, { color: active ? colors.primary : colors.foreground }]}>{labels[method]}</Text>
+                      <Text style={[styles.paymentDesc, { color: colors.mutedForeground }]}>{descs[method]}</Text>
+                    </View>
+                    <View style={[styles.radioOuter, { borderColor: active ? colors.primary : colors.border }]}>
+                      {active && <View style={[styles.radioInner, { backgroundColor: colors.primary }]} />}
+                    </View>
+                  </Pressable>
+                );
+              })}
             </View>
           </>
         }
@@ -354,7 +381,7 @@ export default function CartScreen() {
                   Alert.alert("Required", "Please enter a valid delivery address.");
                   return;
                 }
-                setAddress(tempAddress);
+                setAddressOverride(tempAddress);
                 setShowAddressModal(false);
               }}
               style={[styles.saveBtn, { backgroundColor: colors.primary }]}
@@ -454,6 +481,12 @@ const styles = StyleSheet.create({
   billValue: { fontSize: 14, fontFamily: "Inter_500Medium" },
   billDivider: { height: 1 },
   billTotal: { fontSize: 15, fontFamily: "Inter_700Bold" },
+  paymentOption: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 10, borderWidth: 1.5, padding: 12, marginBottom: 8 },
+  paymentIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  paymentLabel: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  paymentDesc: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
+  radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  radioInner: { width: 10, height: 10, borderRadius: 5 },
   paymentNote: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, borderWidth: 1, padding: 12 },
   paymentNoteText: { fontSize: 13, fontFamily: "Inter_400Regular" },
   footer: { position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, gap: 16 },

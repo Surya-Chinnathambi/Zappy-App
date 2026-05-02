@@ -19,12 +19,14 @@ import { ProductCard } from "@/components/ProductCard";
 import { SearchBar } from "@/components/SearchBar";
 import { useCart } from "@/context/CartContext";
 import { useData, getFeaturedProducts, getOfferProducts } from "@/context/DataContext";
+import { useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { itemCount, total } = useCart();
+  const { user, isLoggedIn } = useAuth();
   const { products, categories, loading, error, refresh } = useData();
   const featured = getFeaturedProducts(products);
   const offerProducts = getOfferProducts(products);
@@ -47,7 +49,7 @@ export default function HomeScreen() {
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <View style={styles.headerTop}>
-          <Pressable style={styles.locationRow} onPress={() => {}}>
+          <Pressable style={styles.locationRow} onPress={() => router.push("/(tabs)/profile")}>
             <Feather name="map-pin" size={16} color={colors.primary} />
             <View style={styles.locationText}>
               <View style={styles.deliverRow}>
@@ -57,8 +59,8 @@ export default function HomeScreen() {
                 </Text>
               </View>
               <View style={styles.areaRow}>
-                <Text style={[styles.address, { color: colors.mutedForeground }]} numberOfLines={1}>
-                  MG Road, Bangalore
+                <Text style={[styles.address, { color: user?.address ? colors.foreground : colors.mutedForeground }]} numberOfLines={1}>
+                  {user?.address ? user.address : isLoggedIn ? "Add delivery address" : "Set delivery location"}
                 </Text>
                 <Feather name="chevron-down" size={12} color={colors.primary} />
               </View>

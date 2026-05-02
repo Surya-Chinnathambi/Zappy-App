@@ -27,7 +27,7 @@ const ADMIN_URL = `https://${process.env["EXPO_PUBLIC_DOMAIN"]}/admin/`;
 export default function ProfileScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { user, isLoggedIn, login, register, logout } = useAuth();
+  const { user, isLoggedIn, login, register, logout, token, updateUser } = useAuth();
   const { orders } = useCart();
   const { language, setLanguage, t } = useLanguage();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
@@ -48,8 +48,6 @@ export default function ProfileScreen() {
   const [showRateModal, setShowRateModal] = useState(false);
   const [ratingStars, setRatingStars] = useState(0);
   const [ratingDone, setRatingDone] = useState(false);
-
-  const { updateUser } = useAuth();
 
   const handleAuth = async () => {
     setAuthError("");
