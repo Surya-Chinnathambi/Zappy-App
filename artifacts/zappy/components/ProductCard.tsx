@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { useCart } from "@/context/CartContext";
 import { AppProduct } from "@/context/DataContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { useColors } from "@/hooks/useColors";
 
 interface ProductCardProps {
@@ -22,9 +23,11 @@ interface ProductCardProps {
 export function ProductCard({ product, onPress, horizontal }: ProductCardProps) {
   const colors = useColors();
   const { items, addToCart, updateQuantity } = useCart();
+  const { toggle, isWishlisted } = useWishlist();
   const cartItem = items.find((i) => i.id === product.id);
   const quantity = cartItem?.quantity ?? 0;
   const discount = Math.round(((product.mrp - product.price) / product.mrp) * 100);
+  const wishlisted = isWishlisted(product.id);
 
   const handleAdd = () => {
     if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -39,6 +42,12 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
   const handleDecrease = () => {
     if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     updateQuantity(product.id, quantity - 1);
+  };
+
+  const handleWishlist = (e: any) => {
+    e?.stopPropagation?.();
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    toggle(product);
   };
 
   if (horizontal) {
@@ -99,6 +108,14 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
           <Text style={styles.tagBadgeText}>{product.tag.toUpperCase()}</Text>
         </View>
       )}
+      {/* Wishlist heart */}
+      <Pressable onPress={handleWishlist} style={styles.heartBtn} hitSlop={8}>
+        <Feather
+          name={wishlisted ? "heart" : "heart"}
+          size={14}
+          color={wishlisted ? "#EF4444" : colors.mutedForeground}
+        />
+      </Pressable>
       <Image source={{ uri: product.image }} style={styles.image} />
       <View style={styles.info}>
         <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={2}>
@@ -159,13 +176,23 @@ const styles = StyleSheet.create({
   tagBadge: {
     position: "absolute",
     top: 8,
-    right: 8,
+    right: 32,
     borderRadius: 4,
     paddingHorizontal: 5,
     paddingVertical: 2,
     zIndex: 1,
   },
   tagBadgeText: { fontSize: 8, color: "#fff", fontFamily: "Inter_600SemiBold" },
+  heartBtn: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    zIndex: 2,
+    width: 22,
+    height: 22,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   image: { width: "100%", height: 110, borderRadius: 8, backgroundColor: "#f5f5f5" },
   info: { marginTop: 8 },
   name: { fontSize: 13, fontFamily: "Inter_500Medium", lineHeight: 18, minHeight: 36 },

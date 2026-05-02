@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useState } from "react";
+import React from "react";
 import {
   FlatList,
   Platform,
@@ -12,18 +12,15 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/EmptyState";
 import { ProductCard } from "@/components/ProductCard";
+import { useWishlist } from "@/context/WishlistContext";
 import { useColors } from "@/hooks/useColors";
-import { useData } from "@/context/DataContext";
 
 export default function WishlistScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
-  const { products } = useData();
-
-  // Show a curated set — in a real app this would come from a WishlistContext/API
-  const wishlistProducts = products.slice(0, 4);
+  const { wishlist, count } = useWishlist();
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -31,20 +28,27 @@ export default function WishlistScreen() {
         <Pressable onPress={() => router.back()} style={styles.backBtn}>
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </Pressable>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Wishlist</Text>
+        <View style={styles.headerCenter}>
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Wishlist</Text>
+          {count > 0 && (
+            <View style={[styles.countBadge, { backgroundColor: colors.primary }]}>
+              <Text style={styles.countText}>{count}</Text>
+            </View>
+          )}
+        </View>
         <View style={{ width: 40 }} />
       </View>
 
-      {wishlistProducts.length === 0 ? (
+      {wishlist.length === 0 ? (
         <EmptyState
           icon="heart"
           title="Your wishlist is empty"
-          subtitle="Save your favourite products here for quick access"
+          subtitle="Tap the heart icon on any product to save it here for later"
           action={{ label: "Browse Products", onPress: () => router.push("/(tabs)/search") }}
         />
       ) : (
         <FlatList
-          data={wishlistProducts}
+          data={wishlist}
           keyExtractor={(p) => p.id}
           numColumns={2}
           contentContainerStyle={{ padding: 16, paddingBottom: bottomPad + 24 }}
@@ -65,5 +69,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 8 },
   backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", textAlign: "center" },
+  headerCenter: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  headerTitle: { fontSize: 18, fontFamily: "Inter_700Bold" },
+  countBadge: { borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
+  countText: { color: "#fff", fontSize: 11, fontFamily: "Inter_700Bold" },
 });

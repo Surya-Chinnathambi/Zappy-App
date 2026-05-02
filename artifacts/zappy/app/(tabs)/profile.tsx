@@ -1,9 +1,9 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
-  Alert,
   Modal,
   Platform,
   Pressable,
@@ -19,6 +19,8 @@ import { useCart } from "@/context/CartContext";
 import { useColors } from "@/hooks/useColors";
 
 type LoginMode = "login" | "register";
+
+const ADMIN_URL = `https://${process.env["EXPO_PUBLIC_DOMAIN"]}/admin/`;
 
 export default function ProfileScreen() {
   const colors = useColors();
@@ -37,6 +39,11 @@ export default function ProfileScreen() {
   const [showPass, setShowPass] = useState(false);
   const [authError, setAuthError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showAddressModal, setShowAddressModal] = useState(false);
+  const [editAddress, setEditAddress] = useState(user?.address ?? "");
+
+  const { updateUser } = useAuth();
 
   const handleAuth = async () => {
     setAuthError("");
@@ -65,18 +72,16 @@ export default function ProfileScreen() {
     }
   };
 
-  const handleLogout = () => {
-    Alert.alert("Logout", "Are you sure you want to logout?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Logout",
-        style: "destructive",
-        onPress: () => {
-          if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          logout();
-        },
-      },
-    ]);
+  const handleLogout = () => setShowLogoutConfirm(true);
+
+  const confirmLogout = async () => {
+    setShowLogoutConfirm(false);
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await logout();
+  };
+
+  const openAdminPanel = () => {
+    Linking.openURL(ADMIN_URL);
   };
 
   const openModal = (m: LoginMode) => {
@@ -86,8 +91,10 @@ export default function ProfileScreen() {
     setShowAuthModal(true);
   };
 
+  const isAdmin = user?.role === "admin" || user?.role === "superadmin";
+
   const MenuItem = ({
-    icon, label, value, onPress, danger, badge,
+    icon, label, value, onPress, danger, badge, highlight,
   }: {
     icon: keyof typeof Feather.glyphMap;
     label: string;
@@ -95,10 +102,17 @@ export default function ProfileScreen() {
     onPress?: () => void;
     danger?: boolean;
     badge?: number;
+    highlight?: boolean;
   }) => (
     <Pressable onPress={onPress} style={[styles.menuItem, { borderBottomColor: colors.border }]}>
-      <View style={[styles.menuIcon, { backgroundColor: danger ? "#FFEBEE" : colors.accent }]}>
-        <Feather name={icon} size={18} color={danger ? colors.destructive : colors.primary} />
+      <View style={[styles.menuIcon, {
+        backgroundColor: danger ? "#FFEBEE" : highlight ? colors.primary + "20" : colors.accent,
+      }]}>
+        <Feather
+          name={icon}
+          size={18}
+          color={danger ? colors.destructive : highlight ? colors.primary : colors.primary}
+        />
       </View>
       <Text style={[styles.menuLabel, { color: danger ? colors.destructive : colors.foreground }]}>
         {label}
@@ -123,6 +137,7 @@ export default function ProfileScreen() {
 
   const deliveredCount = orders.filter((o) => o.status === "delivered").length;
   const savings = orders.reduce((s, o) => s + (o.discount ?? 0), 0);
+  const activeOrderCount = orders.filter((o) => ["processing", "confirmed", "out_for_delivery"].includes(o.status)).length;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -141,10 +156,8 @@ export default function ProfileScreen() {
           {isLoggedIn && user ? (
             <View style={styles.userInfo}>
               <Text style={styles.userName}>{user.name}</Text>
-              <Text style={styles.userPhone}>{user.phone}</Text>
-              {user.email ? (
-                <Text style={styles.userEmail}>{user.email}</Text>
-              ) : null}
+              <Text style={styles.userPhone}>+91 {user.phone}</Text>
+              {user.email ? <Text style={styles.userEmail}>{user.email}</Text> : null}
               {user.role !== "customer" && (
                 <View style={styles.roleBadge}>
                   <Text style={styles.roleText}>{user.role.toUpperCase()}</Text>
@@ -182,6 +195,19 @@ export default function ProfileScreen() {
           ))}
         </View>
 
+        {/* Admin Panel section (only for admin/superadmin) */}
+        {isAdmin && (
+          <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Administration</Text>
+            <MenuItem
+              icon="settings"
+              label="Admin Panel"
+              highlight
+              onPress={openAdminPanel}
+            />
+          </View>
+        )}
+
         {/* Shopping section */}
         <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Shopping</Text>
@@ -199,7 +225,7 @@ export default function ProfileScreen() {
             icon="package"
             label="My Orders"
             onPress={() => router.push("/(tabs)/orders")}
-            badge={orders.filter((o) => ["processing", "confirmed", "out_for_delivery"].includes(o.status)).length}
+            badge={activeOrderCount}
           />
         </View>
 
@@ -207,7 +233,12 @@ export default function ProfileScreen() {
         <View style={[styles.menuSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.menuSectionTitle, { color: colors.mutedForeground }]}>Account</Text>
           {isLoggedIn && user && (
-            <MenuItem icon="map-pin" label="Delivery Address" value={user.address ?? "Not set"} onPress={() => {}} />
+            <MenuItem
+              icon="map-pin"
+              label="Delivery Address"
+              value={user.address ?? "Not set"}
+              onPress={() => { setEditAddress(user.address ?? ""); setShowAddressModal(true); }}
+            />
           )}
           <MenuItem
             icon="bell"
@@ -241,13 +272,71 @@ export default function ProfileScreen() {
         )}
       </ScrollView>
 
+      {/* Logout Confirm Modal */}
+      <Modal visible={showLogoutConfirm} animationType="fade" transparent>
+        <View style={styles.confirmOverlay}>
+          <View style={[styles.confirmSheet, { backgroundColor: colors.card }]}>
+            <View style={[styles.confirmIcon, { backgroundColor: "#FEE2E2" }]}>
+              <Feather name="log-out" size={28} color={colors.destructive} />
+            </View>
+            <Text style={[styles.confirmTitle, { color: colors.foreground }]}>Logout?</Text>
+            <Text style={[styles.confirmDesc, { color: colors.mutedForeground }]}>
+              Are you sure you want to logout from Zappy?
+            </Text>
+            <Pressable
+              onPress={confirmLogout}
+              style={[styles.confirmBtn, { backgroundColor: colors.destructive }]}
+            >
+              <Text style={styles.confirmBtnText}>Yes, Logout</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setShowLogoutConfirm(false)}
+              style={[styles.cancelConfirmBtn, { backgroundColor: colors.muted }]}
+            >
+              <Text style={[styles.cancelConfirmText, { color: colors.foreground }]}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Address Edit Modal */}
+      <Modal visible={showAddressModal} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
+            <View style={styles.modalHandle} />
+            <Text style={[styles.modalTitle, { color: colors.foreground }]}>Delivery Address</Text>
+            <TextInput
+              style={[styles.addressInput, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]}
+              value={editAddress}
+              onChangeText={setEditAddress}
+              multiline
+              numberOfLines={3}
+              placeholder="Enter your delivery address"
+              placeholderTextColor={colors.mutedForeground}
+              autoFocus
+            />
+            <Pressable
+              onPress={() => {
+                updateUser({ address: editAddress });
+                setShowAddressModal(false);
+              }}
+              style={[styles.saveBtn, { backgroundColor: colors.primary }]}
+            >
+              <Text style={styles.saveBtnText}>Save Address</Text>
+            </Pressable>
+            <Pressable onPress={() => setShowAddressModal(false)} style={styles.cancelBtn}>
+              <Text style={[styles.cancelBtnText, { color: colors.mutedForeground }]}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
       {/* Auth Modal */}
       <Modal visible={showAuthModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
             <View style={styles.modalHandle} />
 
-            {/* Modal header */}
             <View style={[styles.modalHero, { backgroundColor: colors.primary }]}>
               <Text style={styles.modalHeroTitle}>⚡ Zappy</Text>
               <Text style={styles.modalHeroSub}>
@@ -341,7 +430,7 @@ export default function ProfileScreen() {
               </Pressable>
 
               <Pressable onPress={() => setShowAuthModal(false)} style={styles.cancelBtn}>
-                <Text style={[styles.cancelText, { color: colors.mutedForeground }]}>Cancel</Text>
+                <Text style={[styles.cancelBtnText, { color: colors.mutedForeground }]}>Cancel</Text>
               </Pressable>
             </View>
           </View>
@@ -383,8 +472,17 @@ const styles = StyleSheet.create({
   menuValue: { fontSize: 12, fontFamily: "Inter_400Regular" },
   menuBadge: { borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
   menuBadgeText: { color: "#fff", fontSize: 10, fontFamily: "Inter_700Bold" },
+  confirmOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", alignItems: "center", padding: 24 },
+  confirmSheet: { borderRadius: 20, padding: 24, alignItems: "center", width: "100%", maxWidth: 340 },
+  confirmIcon: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", marginBottom: 16 },
+  confirmTitle: { fontSize: 20, fontFamily: "Inter_700Bold", marginBottom: 8 },
+  confirmDesc: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22, marginBottom: 20 },
+  confirmBtn: { width: "100%", borderRadius: 12, paddingVertical: 14, alignItems: "center", marginBottom: 10 },
+  confirmBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  cancelConfirmBtn: { width: "100%", borderRadius: 12, paddingVertical: 14, alignItems: "center" },
+  cancelConfirmText: { fontSize: 15, fontFamily: "Inter_500Medium" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
-  modalSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden" },
+  modalSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", maxHeight: "92%" },
   modalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "#ccc", alignSelf: "center", marginTop: 12, marginBottom: 0 },
   modalHero: { padding: 20, alignItems: "center" },
   modalHeroTitle: { fontSize: 24, fontFamily: "Inter_700Bold", color: "#fff" },
@@ -405,5 +503,8 @@ const styles = StyleSheet.create({
   switchBtn: { alignItems: "center", paddingVertical: 8 },
   switchText: { fontSize: 13, fontFamily: "Inter_500Medium" },
   cancelBtn: { alignItems: "center", padding: 8 },
-  cancelText: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  cancelBtnText: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  addressInput: { borderRadius: 10, borderWidth: 1, padding: 12, fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 80, textAlignVertical: "top", marginBottom: 16 },
+  saveBtn: { borderRadius: 10, paddingVertical: 14, alignItems: "center", marginBottom: 8 },
+  saveBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
 });

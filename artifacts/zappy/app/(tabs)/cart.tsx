@@ -30,13 +30,14 @@ export default function CartScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { items, updateQuantity, placeOrder, subtotal, deliveryFee, total } = useCart();
-  const { user, token } = useAuth();
+  const { user, token, isLoggedIn } = useAuth();
   const [showAddressModal, setShowAddressModal] = useState(false);
-  const [address, setAddress] = useState(user?.address ?? "123, MG Road, Bangalore - 560001");
+  const [address, setAddress] = useState(user?.address ?? "");
   const [tempAddress, setTempAddress] = useState(address);
   const [placing, setPlacing] = useState(false);
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number; label: string } | null>(null);
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
@@ -57,6 +58,17 @@ export default function CartScreen() {
   };
 
   const handleCheckout = async () => {
+    // Require login
+    if (!isLoggedIn) {
+      setShowLoginPrompt(true);
+      return;
+    }
+    // Require address
+    if (!address.trim()) {
+      setShowAddressModal(true);
+      Alert.alert("Address Required", "Please enter your delivery address before placing the order.");
+      return;
+    }
     if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setPlacing(true);
     try {
@@ -101,26 +113,70 @@ export default function CartScreen() {
       <FlatList
         data={items}
         keyExtractor={(i) => i.id}
-        contentContainerStyle={{ padding: 16, paddingBottom: 220 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 240 }}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <>
+            {/* Login banner if guest */}
+            {!isLoggedIn && (
+              <Pressable
+                onPress={() => router.push("/(tabs)/profile")}
+                style={[styles.loginBanner, { backgroundColor: "#FFF7ED", borderColor: "#FED7AA" }]}
+              >
+                <Feather name="user" size={16} color="#EA580C" />
+                <Text style={[styles.loginBannerText, { color: "#C2410C" }]}>
+                  Login to save your orders & track deliveries
+                </Text>
+                <View style={styles.loginBannerBtn}>
+                  <Text style={styles.loginBannerBtnText}>Login</Text>
+                </View>
+              </Pressable>
+            )}
+
+            {/* Customer info (if logged in) */}
+            {isLoggedIn && user && (
+              <View style={[styles.customerCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <View style={[styles.customerIcon, { backgroundColor: colors.accent }]}>
+                  <Feather name="user" size={16} color={colors.primary} />
+                </View>
+                <View style={styles.customerInfo}>
+                  <Text style={[styles.customerName, { color: colors.foreground }]}>{user.name}</Text>
+                  <Text style={[styles.customerPhone, { color: colors.mutedForeground }]}>+91 {user.phone}</Text>
+                </View>
+                <View style={[styles.verifiedBadge, { backgroundColor: "#F0FDF4" }]}>
+                  <Feather name="check-circle" size={12} color="#16A34A" />
+                  <Text style={styles.verifiedText}>Verified</Text>
+                </View>
+              </View>
+            )}
+
             {/* Delivery address */}
             <Pressable
               onPress={() => { setTempAddress(address); setShowAddressModal(true); }}
-              style={[styles.addressCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+              style={[
+                styles.addressCard,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: !address.trim() ? "#EF4444" : colors.border,
+                },
+              ]}
             >
-              <View style={[styles.addressIcon, { backgroundColor: colors.accent }]}>
-                <Feather name="map-pin" size={16} color={colors.primary} />
+              <View style={[styles.addressIcon, { backgroundColor: !address.trim() ? "#FEE2E2" : colors.accent }]}>
+                <Feather name="map-pin" size={16} color={!address.trim() ? "#EF4444" : colors.primary} />
               </View>
               <View style={styles.addressInfo}>
                 <Text style={[styles.addressLabel, { color: colors.mutedForeground }]}>Delivering to</Text>
-                <Text style={[styles.addressText, { color: colors.foreground }]} numberOfLines={1}>
-                  {address}
+                <Text
+                  style={[styles.addressText, { color: address.trim() ? colors.foreground : "#EF4444" }]}
+                  numberOfLines={1}
+                >
+                  {address.trim() || "Tap to add delivery address *"}
                 </Text>
               </View>
               <View style={[styles.changeBtn, { backgroundColor: colors.accent }]}>
-                <Text style={[styles.changeBtnText, { color: colors.primary }]}>Change</Text>
+                <Text style={[styles.changeBtnText, { color: colors.primary }]}>
+                  {address.trim() ? "Change" : "Add"}
+                </Text>
               </View>
             </Pressable>
 
@@ -242,6 +298,14 @@ export default function CartScreen() {
                 <Text style={[styles.billTotal, { color: colors.primary }]}>₹{finalTotal}</Text>
               </View>
             </View>
+
+            {/* Payment note */}
+            <View style={[styles.paymentNote, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Feather name="credit-card" size={14} color={colors.mutedForeground} />
+              <Text style={[styles.paymentNoteText, { color: colors.mutedForeground }]}>
+                Cash on Delivery / Pay on arrival
+              </Text>
+            </View>
           </>
         }
       />
@@ -249,7 +313,7 @@ export default function CartScreen() {
       {/* Footer */}
       <View style={[styles.footer, { backgroundColor: colors.card, borderTopColor: colors.border, paddingBottom: bottomPad + 12 }]}>
         <View style={styles.footerTotal}>
-          <Text style={[styles.footerLabel, { color: colors.mutedForeground }]}>Total</Text>
+          <Text style={[styles.footerLabel, { color: colors.mutedForeground }]}>To Pay</Text>
           <Text style={[styles.footerAmount, { color: colors.foreground }]}>₹{finalTotal}</Text>
           {appliedCoupon && (
             <Text style={[styles.footerSaved, { color: "#16A34A" }]}>Saved ₹{discountAmount}</Text>
@@ -271,22 +335,61 @@ export default function CartScreen() {
           <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
             <View style={styles.modalHandle} />
             <Text style={[styles.modalTitle, { color: colors.foreground }]}>Delivery Address</Text>
+            <Text style={[styles.modalSubtitle, { color: colors.mutedForeground }]}>
+              Enter the address where you want your order delivered
+            </Text>
             <TextInput
               style={[styles.addressInput, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]}
               value={tempAddress}
               onChangeText={setTempAddress}
               multiline
               numberOfLines={3}
-              placeholder="Enter your delivery address"
+              placeholder="e.g. Flat 4B, Green Valley Apartments, MG Road, Bangalore - 560001"
               placeholderTextColor={colors.mutedForeground}
+              autoFocus
             />
             <Pressable
-              onPress={() => { setAddress(tempAddress); setShowAddressModal(false); }}
+              onPress={() => {
+                if (!tempAddress.trim()) {
+                  Alert.alert("Required", "Please enter a valid delivery address.");
+                  return;
+                }
+                setAddress(tempAddress);
+                setShowAddressModal(false);
+              }}
               style={[styles.saveBtn, { backgroundColor: colors.primary }]}
             >
+              <Feather name="map-pin" size={16} color="#fff" />
               <Text style={styles.saveBtnText}>Save Address</Text>
             </Pressable>
             <Pressable onPress={() => setShowAddressModal(false)} style={styles.cancelBtn}>
+              <Text style={[styles.cancelBtnText, { color: colors.mutedForeground }]}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Login Prompt Modal */}
+      <Modal visible={showLoginPrompt} animationType="fade" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.promptSheet, { backgroundColor: colors.card }]}>
+            <View style={[styles.promptIcon, { backgroundColor: colors.accent }]}>
+              <Feather name="user" size={32} color={colors.primary} />
+            </View>
+            <Text style={[styles.promptTitle, { color: colors.foreground }]}>Login Required</Text>
+            <Text style={[styles.promptDesc, { color: colors.mutedForeground }]}>
+              Please login to place an order and track your deliveries.
+            </Text>
+            <Pressable
+              onPress={() => {
+                setShowLoginPrompt(false);
+                router.push("/(tabs)/profile");
+              }}
+              style={[styles.saveBtn, { backgroundColor: colors.primary }]}
+            >
+              <Text style={styles.saveBtnText}>Login / Sign Up</Text>
+            </Pressable>
+            <Pressable onPress={() => setShowLoginPrompt(false)} style={styles.cancelBtn}>
               <Text style={[styles.cancelBtnText, { color: colors.mutedForeground }]}>Cancel</Text>
             </Pressable>
           </View>
@@ -301,6 +404,17 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 2 },
   headerTitle: { fontSize: 20, fontFamily: "Inter_700Bold" },
   itemCount: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  loginBanner: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 12, borderWidth: 1, padding: 12, marginBottom: 10 },
+  loginBannerText: { flex: 1, fontSize: 13, fontFamily: "Inter_500Medium" },
+  loginBannerBtn: { backgroundColor: "#EA580C", borderRadius: 6, paddingHorizontal: 12, paddingVertical: 5 },
+  loginBannerBtnText: { color: "#fff", fontSize: 12, fontFamily: "Inter_700Bold" },
+  customerCard: { flexDirection: "row", alignItems: "center", borderRadius: 12, borderWidth: 1, padding: 12, marginBottom: 10, gap: 12 },
+  customerIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  customerInfo: { flex: 1 },
+  customerName: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  customerPhone: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  verifiedBadge: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
+  verifiedText: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "#16A34A" },
   addressCard: { flexDirection: "row", alignItems: "center", borderRadius: 12, borderWidth: 1, padding: 12, marginBottom: 10, gap: 10 },
   addressIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   addressInfo: { flex: 1 },
@@ -340,6 +454,8 @@ const styles = StyleSheet.create({
   billValue: { fontSize: 14, fontFamily: "Inter_500Medium" },
   billDivider: { height: 1 },
   billTotal: { fontSize: 15, fontFamily: "Inter_700Bold" },
+  paymentNote: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, borderWidth: 1, padding: 12 },
+  paymentNoteText: { fontSize: 13, fontFamily: "Inter_400Regular" },
   footer: { position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, gap: 16 },
   footerTotal: {},
   footerLabel: { fontSize: 12, fontFamily: "Inter_400Regular" },
@@ -347,13 +463,18 @@ const styles = StyleSheet.create({
   footerSaved: { fontSize: 11, fontFamily: "Inter_500Medium" },
   checkoutBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", borderRadius: 12, paddingVertical: 14, gap: 8 },
   checkoutText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
   modalSheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 36 },
   modalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "#ccc", alignSelf: "center", marginBottom: 16 },
-  modalTitle: { fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 16 },
-  addressInput: { borderRadius: 10, borderWidth: 1, padding: 12, fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 80, textAlignVertical: "top", marginBottom: 16 },
-  saveBtn: { borderRadius: 10, paddingVertical: 14, alignItems: "center", marginBottom: 8 },
+  modalTitle: { fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 4 },
+  modalSubtitle: { fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 16, lineHeight: 20 },
+  addressInput: { borderRadius: 10, borderWidth: 1, padding: 12, fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 90, textAlignVertical: "top", marginBottom: 16 },
+  saveBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 10, paddingVertical: 14, marginBottom: 8 },
   saveBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   cancelBtn: { alignItems: "center", padding: 10 },
   cancelBtnText: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  promptSheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 24, paddingBottom: 36, alignItems: "center" },
+  promptIcon: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", marginBottom: 16 },
+  promptTitle: { fontSize: 20, fontFamily: "Inter_700Bold", marginBottom: 8 },
+  promptDesc: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22, marginBottom: 20 },
 });

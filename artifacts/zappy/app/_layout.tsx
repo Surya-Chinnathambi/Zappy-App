@@ -17,6 +17,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { DataProvider } from "@/context/DataContext";
+import { WishlistProvider } from "@/context/WishlistContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -78,9 +79,11 @@ export default function RootLayout() {
             <KeyboardProvider>
               <AuthProvider>
                 <DataProvider>
-                  <CartProvider>
-                    <RootLayoutNav />
-                  </CartProvider>
+                  <WishlistProvider>
+                    <CartProvider>
+                      <RootLayoutNav />
+                    </CartProvider>
+                  </WishlistProvider>
                 </DataProvider>
               </AuthProvider>
             </KeyboardProvider>

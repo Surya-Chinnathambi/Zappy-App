@@ -16,7 +16,7 @@ import { useColors } from "@/hooks/useColors";
 const STATUS_STEPS = [
   { key: "processing", label: "Order Placed", icon: "file-text" as const, desc: "Your order has been received" },
   { key: "confirmed", label: "Confirmed", icon: "check-circle" as const, desc: "Store is preparing your order" },
-  { key: "out_for_delivery", label: "Out for Delivery", icon: "truck" as const, desc: "Rider is on the way" },
+  { key: "out_for_delivery", label: "Out for Delivery", icon: "truck" as const, desc: "Rider is on the way to you" },
   { key: "delivered", label: "Delivered", icon: "home" as const, desc: "Order delivered successfully" },
 ];
 
@@ -31,7 +31,7 @@ export default function OrderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { orders } = useCart();
+  const { orders, addToCart } = useCart();
   const order = orders.find((o) => o.id === id);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
@@ -47,7 +47,11 @@ export default function OrderDetailScreen() {
           <View style={{ width: 40 }} />
         </View>
         <View style={styles.centered}>
+          <Feather name="package" size={48} color={colors.mutedForeground} />
           <Text style={[styles.notFound, { color: colors.mutedForeground }]}>Order not found</Text>
+          <Pressable onPress={() => router.back()} style={[styles.backOrderBtn, { backgroundColor: colors.primary }]}>
+            <Text style={styles.backOrderBtnText}>Go Back</Text>
+          </Pressable>
         </View>
       </View>
     );
@@ -61,6 +65,15 @@ export default function OrderDetailScreen() {
     : order.status === "delivered" ? "#16A34A"
     : order.status === "out_for_delivery" ? "#3B82F6"
     : "#F8BE03";
+
+  const handleReorder = () => {
+    order.items.forEach((item) => {
+      for (let i = 0; i < item.quantity; i++) {
+        addToCart(item);
+      }
+    });
+    router.push("/(tabs)/cart");
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -186,8 +199,8 @@ export default function OrderDetailScreen() {
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
             Items ({order.items.length})
           </Text>
-          {order.items.map((item) => (
-            <View key={item.id} style={styles.itemRow}>
+          {order.items.map((item, idx) => (
+            <View key={`${item.id}-${idx}`} style={styles.itemRow}>
               <View style={[styles.itemQtyBadge, { backgroundColor: colors.primary }]}>
                 <Text style={styles.itemQtyText}>{item.quantity}</Text>
               </View>
@@ -215,8 +228,8 @@ export default function OrderDetailScreen() {
           </View>
           {order.discount != null && order.discount > 0 && (
             <View style={styles.billRow}>
-              <Text style={[styles.billLabel, { color: "#16A34A" }]}>Discount</Text>
-              <Text style={[styles.billValue, { color: "#16A34A" }]}>-₹{order.discount}</Text>
+              <Text style={[styles.billLabel, { color: "#16A34A" }]}>Coupon Discount</Text>
+              <Text style={[styles.billValue, { color: "#16A34A" }]}>−₹{order.discount}</Text>
             </View>
           )}
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
@@ -228,7 +241,7 @@ export default function OrderDetailScreen() {
 
         {/* Reorder button */}
         <Pressable
-          onPress={() => router.push("/(tabs)/search")}
+          onPress={handleReorder}
           style={[styles.reorderBtn, { backgroundColor: colors.primary }]}
         >
           <Feather name="refresh-cw" size={16} color="#fff" />
@@ -244,8 +257,10 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 12 },
   backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", textAlign: "center" },
-  centered: { flex: 1, alignItems: "center", justifyContent: "center" },
+  centered: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
   notFound: { fontSize: 16, fontFamily: "Inter_400Regular" },
+  backOrderBtn: { borderRadius: 10, paddingHorizontal: 24, paddingVertical: 10 },
+  backOrderBtnText: { color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
   card: { borderRadius: 12, borderWidth: 1, padding: 16, marginHorizontal: 16, marginTop: 12 },
   orderIdRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   orderIdLabel: { fontSize: 11, fontFamily: "Inter_400Regular", marginBottom: 2 },
