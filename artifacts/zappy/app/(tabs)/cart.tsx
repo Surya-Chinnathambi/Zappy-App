@@ -20,6 +20,12 @@ import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useColors } from "@/hooks/useColors";
 
+const VALID_COUPONS: Record<string, { discount: number; label: string }> = {
+  ZAPPY20: { discount: 20, label: "20% off applied" },
+  FREEDEL: { discount: 19, label: "Free delivery applied" },
+  FLAT50: { discount: 50, label: "₹50 off applied" },
+};
+
 export default function CartScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -29,16 +35,34 @@ export default function CartScreen() {
   const [address, setAddress] = useState(user?.address ?? "123, MG Road, Bangalore - 560001");
   const [tempAddress, setTempAddress] = useState(address);
   const [placing, setPlacing] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number; label: string } | null>(null);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const discountAmount = appliedCoupon?.discount ?? 0;
+  const finalTotal = Math.max(0, total - discountAmount);
+
+  const applyCoupon = () => {
+    const code = couponCode.trim().toUpperCase();
+    if (!code) return;
+    const coupon = VALID_COUPONS[code];
+    if (coupon) {
+      setAppliedCoupon({ code, ...coupon });
+      setCouponCode("");
+      if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } else {
+      Alert.alert("Invalid Coupon", "This coupon code is not valid or has expired.");
+    }
+  };
 
   const handleCheckout = async () => {
     if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setPlacing(true);
     try {
-      await placeOrder(address, token);
+      await placeOrder(address, token, discountAmount);
       Alert.alert(
-        "Order Placed!",
+        "Order Placed! 🎉",
         "Your order will be delivered in 10-15 minutes.",
         [{ text: "Track Order", onPress: () => router.push("/(tabs)/orders") }]
       );
@@ -77,24 +101,36 @@ export default function CartScreen() {
       <FlatList
         data={items}
         keyExtractor={(i) => i.id}
-        contentContainerStyle={{ padding: 16, paddingBottom: 200 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 220 }}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
-          <Pressable
-            onPress={() => { setTempAddress(address); setShowAddressModal(true); }}
-            style={[styles.addressCard, { backgroundColor: colors.card, borderColor: colors.border }]}
-          >
-            <View style={[styles.addressIcon, { backgroundColor: colors.accent }]}>
-              <Feather name="map-pin" size={16} color={colors.primary} />
+          <>
+            {/* Delivery address */}
+            <Pressable
+              onPress={() => { setTempAddress(address); setShowAddressModal(true); }}
+              style={[styles.addressCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+            >
+              <View style={[styles.addressIcon, { backgroundColor: colors.accent }]}>
+                <Feather name="map-pin" size={16} color={colors.primary} />
+              </View>
+              <View style={styles.addressInfo}>
+                <Text style={[styles.addressLabel, { color: colors.mutedForeground }]}>Delivering to</Text>
+                <Text style={[styles.addressText, { color: colors.foreground }]} numberOfLines={1}>
+                  {address}
+                </Text>
+              </View>
+              <View style={[styles.changeBtn, { backgroundColor: colors.accent }]}>
+                <Text style={[styles.changeBtnText, { color: colors.primary }]}>Change</Text>
+              </View>
+            </Pressable>
+
+            {/* ETA banner */}
+            <View style={[styles.etaBanner, { backgroundColor: colors.primary }]}>
+              <View style={styles.etaDot} />
+              <Feather name="zap" size={14} color="#FBBF24" />
+              <Text style={styles.etaBannerText}>Delivery in 10-15 minutes</Text>
             </View>
-            <View style={styles.addressInfo}>
-              <Text style={[styles.addressLabel, { color: colors.mutedForeground }]}>Delivering to</Text>
-              <Text style={[styles.addressText, { color: colors.foreground }]} numberOfLines={1}>
-                {address}
-              </Text>
-            </View>
-            <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
-          </Pressable>
+          </>
         }
         renderItem={({ item }) => (
           <View style={[styles.cartItem, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -105,7 +141,7 @@ export default function CartScreen() {
               </Text>
               <Text style={[styles.itemUnit, { color: colors.mutedForeground }]}>{item.unit}</Text>
               <Text style={[styles.itemPrice, { color: colors.foreground }]}>
-                ₹{item.price} × {item.quantity} = ₹{item.price * item.quantity}
+                ₹{item.price} × {item.quantity} = <Text style={{ color: colors.primary }}>₹{item.price * item.quantity}</Text>
               </Text>
             </View>
             <View style={styles.itemActions}>
@@ -138,34 +174,86 @@ export default function CartScreen() {
           </View>
         )}
         ListFooterComponent={
-          <View style={[styles.billCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.billTitle, { color: colors.foreground }]}>Bill Details</Text>
-            <View style={styles.billRow}>
-              <Text style={[styles.billLabel, { color: colors.mutedForeground }]}>Subtotal</Text>
-              <Text style={[styles.billValue, { color: colors.foreground }]}>₹{subtotal}</Text>
+          <>
+            {/* Coupon section */}
+            <View style={[styles.couponCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.couponHeader}>
+                <Feather name="tag" size={16} color={colors.primary} />
+                <Text style={[styles.couponTitle, { color: colors.foreground }]}>Coupons & Offers</Text>
+              </View>
+              {appliedCoupon ? (
+                <View style={[styles.appliedRow, { backgroundColor: "#F0FDF4", borderColor: "#BBF7D0" }]}>
+                  <Feather name="check-circle" size={16} color="#16A34A" />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.appliedCode, { color: "#15803D" }]}>{appliedCoupon.code}</Text>
+                    <Text style={[styles.appliedLabel, { color: "#16A34A" }]}>{appliedCoupon.label}</Text>
+                  </View>
+                  <Pressable onPress={() => setAppliedCoupon(null)}>
+                    <Feather name="x" size={18} color="#16A34A" />
+                  </Pressable>
+                </View>
+              ) : (
+                <View style={styles.couponInputRow}>
+                  <TextInput
+                    style={[styles.couponInput, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]}
+                    placeholder="Enter coupon code"
+                    placeholderTextColor={colors.mutedForeground}
+                    value={couponCode}
+                    onChangeText={setCouponCode}
+                    autoCapitalize="characters"
+                  />
+                  <Pressable
+                    onPress={applyCoupon}
+                    style={[styles.applyBtn, { backgroundColor: colors.primary }]}
+                  >
+                    <Text style={styles.applyBtnText}>Apply</Text>
+                  </Pressable>
+                </View>
+              )}
+              <Pressable onPress={() => router.push("/offers")} style={styles.viewOffersBtn}>
+                <Feather name="gift" size={13} color={colors.primary} />
+                <Text style={[styles.viewOffersText, { color: colors.primary }]}>View all offers</Text>
+                <Feather name="chevron-right" size={13} color={colors.primary} />
+              </Pressable>
             </View>
-            <View style={styles.billRow}>
-              <Text style={[styles.billLabel, { color: colors.mutedForeground }]}>Delivery Fee</Text>
-              <Text style={[styles.billValue, { color: colors.foreground }]}>₹{deliveryFee}</Text>
+
+            {/* Bill details */}
+            <View style={[styles.billCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Text style={[styles.billTitle, { color: colors.foreground }]}>Bill Details</Text>
+              <View style={styles.billRow}>
+                <Text style={[styles.billLabel, { color: colors.mutedForeground }]}>
+                  Item Total ({items.length} items)
+                </Text>
+                <Text style={[styles.billValue, { color: colors.foreground }]}>₹{subtotal}</Text>
+              </View>
+              <View style={styles.billRow}>
+                <Text style={[styles.billLabel, { color: colors.mutedForeground }]}>Delivery Fee</Text>
+                <Text style={[styles.billValue, { color: colors.foreground }]}>₹{deliveryFee}</Text>
+              </View>
+              {appliedCoupon && (
+                <View style={styles.billRow}>
+                  <Text style={[styles.billLabel, { color: "#16A34A" }]}>Discount ({appliedCoupon.code})</Text>
+                  <Text style={[styles.billValue, { color: "#16A34A" }]}>−₹{discountAmount}</Text>
+                </View>
+              )}
+              <View style={[styles.billDivider, { backgroundColor: colors.border }]} />
+              <View style={styles.billRow}>
+                <Text style={[styles.billTotal, { color: colors.foreground }]}>To Pay</Text>
+                <Text style={[styles.billTotal, { color: colors.primary }]}>₹{finalTotal}</Text>
+              </View>
             </View>
-            <View style={[styles.billDivider, { backgroundColor: colors.border }]} />
-            <View style={styles.billRow}>
-              <Text style={[styles.billTotal, { color: colors.foreground }]}>Total</Text>
-              <Text style={[styles.billTotal, { color: colors.foreground }]}>₹{total}</Text>
-            </View>
-          </View>
+          </>
         }
       />
 
-      <View
-        style={[
-          styles.footer,
-          { backgroundColor: colors.card, borderTopColor: colors.border, paddingBottom: bottomPad + 12 },
-        ]}
-      >
+      {/* Footer */}
+      <View style={[styles.footer, { backgroundColor: colors.card, borderTopColor: colors.border, paddingBottom: bottomPad + 12 }]}>
         <View style={styles.footerTotal}>
           <Text style={[styles.footerLabel, { color: colors.mutedForeground }]}>Total</Text>
-          <Text style={[styles.footerAmount, { color: colors.foreground }]}>₹{total}</Text>
+          <Text style={[styles.footerAmount, { color: colors.foreground }]}>₹{finalTotal}</Text>
+          {appliedCoupon && (
+            <Text style={[styles.footerSaved, { color: "#16A34A" }]}>Saved ₹{discountAmount}</Text>
+          )}
         </View>
         <Pressable
           onPress={handleCheckout}
@@ -177,6 +265,7 @@ export default function CartScreen() {
         </Pressable>
       </View>
 
+      {/* Address Modal */}
       <Modal visible={showAddressModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
@@ -212,11 +301,16 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 2 },
   headerTitle: { fontSize: 20, fontFamily: "Inter_700Bold" },
   itemCount: { fontSize: 13, fontFamily: "Inter_400Regular" },
-  addressCard: { flexDirection: "row", alignItems: "center", borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 14, gap: 12 },
+  addressCard: { flexDirection: "row", alignItems: "center", borderRadius: 12, borderWidth: 1, padding: 12, marginBottom: 10, gap: 10 },
   addressIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   addressInfo: { flex: 1 },
   addressLabel: { fontSize: 11, fontFamily: "Inter_400Regular" },
   addressText: { fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 2 },
+  changeBtn: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
+  changeBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  etaBanner: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },
+  etaDot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: "#FBBF24" },
+  etaBannerText: { color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold", flex: 1 },
   cartItem: { flexDirection: "row", alignItems: "center", borderRadius: 12, borderWidth: 1, padding: 12, marginBottom: 10, gap: 12 },
   itemImage: { width: 70, height: 70, borderRadius: 8, backgroundColor: "#f5f5f5" },
   itemInfo: { flex: 1 },
@@ -227,7 +321,19 @@ const styles = StyleSheet.create({
   qtyControl: { flexDirection: "row", alignItems: "center", borderWidth: 1.5, borderRadius: 8 },
   qtyBtn: { paddingHorizontal: 10, paddingVertical: 8 },
   qtyText: { fontSize: 14, fontFamily: "Inter_700Bold", minWidth: 20, textAlign: "center" },
-  billCard: { borderRadius: 12, borderWidth: 1, padding: 16, marginTop: 8, gap: 10 },
+  couponCard: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 10 },
+  couponHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
+  couponTitle: { fontSize: 15, fontFamily: "Inter_700Bold" },
+  couponInputRow: { flexDirection: "row", gap: 10, marginBottom: 10 },
+  couponInput: { flex: 1, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, fontFamily: "Inter_500Medium" },
+  applyBtn: { borderRadius: 10, paddingHorizontal: 16, justifyContent: "center", alignItems: "center" },
+  applyBtnText: { color: "#fff", fontSize: 14, fontFamily: "Inter_700Bold" },
+  appliedRow: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 10, borderWidth: 1, padding: 12, marginBottom: 10 },
+  appliedCode: { fontSize: 14, fontFamily: "Inter_700Bold" },
+  appliedLabel: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 1 },
+  viewOffersBtn: { flexDirection: "row", alignItems: "center", gap: 6 },
+  viewOffersText: { fontSize: 13, fontFamily: "Inter_500Medium", flex: 1 },
+  billCard: { borderRadius: 12, borderWidth: 1, padding: 16, marginBottom: 10, gap: 10 },
   billTitle: { fontSize: 15, fontFamily: "Inter_700Bold", marginBottom: 4 },
   billRow: { flexDirection: "row", justifyContent: "space-between" },
   billLabel: { fontSize: 14, fontFamily: "Inter_400Regular" },
@@ -238,6 +344,7 @@ const styles = StyleSheet.create({
   footerTotal: {},
   footerLabel: { fontSize: 12, fontFamily: "Inter_400Regular" },
   footerAmount: { fontSize: 18, fontFamily: "Inter_700Bold" },
+  footerSaved: { fontSize: 11, fontFamily: "Inter_500Medium" },
   checkoutBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", borderRadius: 12, paddingVertical: 14, gap: 8 },
   checkoutText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },

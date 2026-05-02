@@ -19,6 +19,7 @@ export interface Order {
   total: number;
   subtotal: number;
   deliveryFee: number;
+  discount?: number;
   status: string;
   date: string;
   address: string;
@@ -32,7 +33,8 @@ interface CartContextType {
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
-  placeOrder: (address: string, token: string | null) => Promise<void>;
+  placeOrder: (address: string, token: string | null, couponDiscount?: number) => Promise<void>;
+  refreshOrders: (token: string) => Promise<void>;
   itemCount: number;
   subtotal: number;
   deliveryFee: number;
@@ -121,13 +123,32 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.removeItem(CART_KEY);
   }, []);
 
+  // Fetch orders from API when user is logged in
+  const refreshOrders = useCallback(async (token: string) => {
+    try {
+      const apiOrders = await apiRequest<any[]>("GET", "/orders/mine", undefined, token);
+      const mapped: Order[] = apiOrders.map((o) => ({
+        id: String(o.id),
+        items: o.items ?? [],
+        total: Number(o.total),
+        subtotal: Number(o.subtotal),
+        deliveryFee: Number(o.deliveryFee),
+        status: o.status,
+        date: o.createdAt,
+        address: o.address,
+        estimatedTime: o.estimatedTime,
+      }));
+      setOrders(mapped);
+      await saveOrders(mapped);
+    } catch {}
+  }, [saveOrders]);
+
   const placeOrder = useCallback(
-    async (address: string, token: string | null) => {
+    async (address: string, token: string | null, couponDiscount = 0) => {
       const sub = items.reduce((s, i) => s + i.price * i.quantity, 0);
       const fee = DELIVERY_FEE;
-      const tot = sub + fee;
+      const tot = sub + fee - couponDiscount;
 
-      // Try to place order via API if logged in
       if (token) {
         try {
           const orderItems = items.map((i) => ({
@@ -142,9 +163,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             "/orders",
             {
               items: orderItems,
-              subtotal: String(sub),
-              deliveryFee: String(fee),
-              total: String(tot),
+              subtotal: sub,
+              deliveryFee: fee,
+              total: tot,
               address,
               estimatedTime: "10-15 mins",
             },
@@ -156,6 +177,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             total: tot,
             subtotal: sub,
             deliveryFee: fee,
+            discount: couponDiscount > 0 ? couponDiscount : undefined,
             status: result.status ?? "processing",
             date: new Date().toISOString(),
             address,
@@ -180,6 +202,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         total: tot,
         subtotal: sub,
         deliveryFee: fee,
+        discount: couponDiscount > 0 ? couponDiscount : undefined,
         status: "processing",
         date: new Date().toISOString(),
         address,
@@ -210,6 +233,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         updateQuantity,
         clearCart,
         placeOrder,
+        refreshOrders,
         itemCount,
         subtotal,
         deliveryFee,
