@@ -33,6 +33,12 @@ export const api = {
     req<{ token: string; user: User }>("POST", "/auth/register", data),
   me: () => req<User>("GET", "/auth/me"),
 
+  // Ads
+  getAds: () => req<Ad[]>("GET", "/ads"),
+  createAd: (data: Partial<Ad>) => req<Ad>("POST", "/ads", data),
+  updateAd: (id: number, data: Partial<Ad>) => req<Ad>("PUT", `/ads/${id}`, data),
+  deleteAd: (id: number) => req<{ success: boolean }>("DELETE", `/ads/${id}`),
+
   // Stats
   stats: () => req<Stats>("GET", "/admin/stats"),
 
@@ -118,6 +124,23 @@ export interface CartItem {
   price: number;
   quantity: number;
   unit: string;
+}
+
+export interface Ad {
+  id: number;
+  title: string;
+  subtitle: string;
+  cta: string;
+  imageUrl?: string;
+  bgColor: string;
+  accentColor: string;
+  emoji: string;
+  type: string;
+  link: string;
+  tag: string;
+  active: boolean;
+  sortOrder: number;
+  createdAt?: string;
 }
 
 export interface Stats {

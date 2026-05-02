@@ -8,6 +8,7 @@ import { Products } from "@/pages/Products";
 import { Categories } from "@/pages/Categories";
 import { Orders } from "@/pages/Orders";
 import { Users } from "@/pages/Users";
+import { Ads } from "@/pages/Ads";
 
 const queryClient = new QueryClient();
 
@@ -23,6 +24,7 @@ function AppRoutes() {
         <Route path="/orders" component={Orders} />
         <Route path="/products" component={Products} />
         <Route path="/categories" component={Categories} />
+        <Route path="/ads" component={Ads} />
         <Route path="/users" component={Users} />
         <Route>
           <div className="flex items-center justify-center h-64 text-muted-foreground">Page not found</div>

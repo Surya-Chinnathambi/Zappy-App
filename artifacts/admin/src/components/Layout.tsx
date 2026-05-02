@@ -1,7 +1,7 @@
 import { Link, useRoute, useLocation } from "wouter";
 import {
   LayoutDashboard, Package, Tag, ShoppingBag, Users, LogOut, Zap,
-  Menu, X, Bell, ChevronRight, TrendingUp, Settings,
+  Menu, X, ChevronRight, Megaphone,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -13,6 +13,7 @@ const navItems = [
   { href: "/orders", icon: ShoppingBag, label: "Orders", desc: "Manage all orders" },
   { href: "/products", icon: Package, label: "Products", desc: "Inventory & catalog" },
   { href: "/categories", icon: Tag, label: "Categories", desc: "Product categories" },
+  { href: "/ads", icon: Megaphone, label: "Ads Manager", desc: "Promotional banners" },
   { href: "/users", icon: Users, label: "Users", desc: "Customer management" },
 ];
 

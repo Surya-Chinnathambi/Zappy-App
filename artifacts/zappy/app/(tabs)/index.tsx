@@ -14,8 +14,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AdsCarousel } from "@/components/AdsCarousel";
-import { BannerCarousel } from "@/components/BannerCarousel";
+import { BannerAdsCarousel, TileAdsRow } from "@/components/AdsCarousel";
 import { ProductCard } from "@/components/ProductCard";
 import { SearchBar } from "@/components/SearchBar";
 import { useCart } from "@/context/CartContext";
@@ -108,14 +107,9 @@ export default function HomeScreen() {
             { paddingBottom: itemCount > 0 ? 110 : (Platform.OS === "web" ? 34 : 20) + 70 },
           ]}
         >
-          {/* Banner */}
+          {/* Section 1: Promotional Ads Carousel (banner type) */}
           <View style={styles.section}>
-            <BannerCarousel />
-          </View>
-
-          {/* Ads */}
-          <View style={styles.section}>
-            <AdsCarousel />
+            <BannerAdsCarousel />
           </View>
 
           {/* Categories */}
@@ -212,6 +206,14 @@ export default function HomeScreen() {
               />
             </View>
           )}
+
+          {/* Section 2: Deal Tile Ads (tile type) */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🎯 Deals & Offers</Text>
+            </View>
+            <TileAdsRow />
+          </View>
 
           {/* All products grid */}
           {products.length > 0 && (
