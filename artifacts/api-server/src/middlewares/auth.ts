@@ -1,0 +1,55 @@
+import { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
+
+const JWT_SECRET = process.env["SESSION_SECRET"] ?? "zappy-secret-key";
+
+export interface JwtPayload {
+  userId: number;
+  role: string;
+  phone: string;
+}
+
+export function signToken(payload: JwtPayload): string {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: "30d" });
+}
+
+export function verifyToken(token: string): JwtPayload {
+  return jwt.verify(token, JWT_SECRET) as JwtPayload;
+}
+
+export function requireAuth(req: Request, res: Response, next: NextFunction) {
+  const auth = req.headers["authorization"];
+  if (!auth?.startsWith("Bearer ")) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  try {
+    const payload = verifyToken(auth.slice(7));
+    (req as any).user = payload;
+    next();
+  } catch {
+    res.status(401).json({ error: "Invalid token" });
+  }
+}
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  requireAuth(req, res, () => {
+    const user = (req as any).user as JwtPayload;
+    if (user.role !== "admin" && user.role !== "superadmin") {
+      res.status(403).json({ error: "Forbidden: Admin access required" });
+      return;
+    }
+    next();
+  });
+}
+
+export function requireSuperAdmin(req: Request, res: Response, next: NextFunction) {
+  requireAuth(req, res, () => {
+    const user = (req as any).user as JwtPayload;
+    if (user.role !== "superadmin") {
+      res.status(403).json({ error: "Forbidden: Superadmin access required" });
+      return;
+    }
+    next();
+  });
+}
