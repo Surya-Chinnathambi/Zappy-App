@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zappy — Complete UI Kit Part 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Barlow:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#16A34A;--gl:#DCFCE7;--gd:#15803D;--lime:#84CC16;
+  --or:#F97316;--yw:#FBBF24;--nb:#1A1A2E;--sw:#F8FAFC;
+  --mg:#6B7280;--bd:#E5E7EB;--red:#EF4444;--blue:#3B82F6;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+  --fh:'Barlow',sans-serif;--fb:'Nunito',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--fb);background:#DDE3EB;min-height:100vh;}
+
+/* ── STUDIO WRAPPER ── */
+.studio{max-width:1500px;margin:0 auto;padding:24px;}
+.studio-header{text-align:center;padding:28px 0 32px;}
+.studio-header h1{font-family:var(--fh);font-size:34px;font-weight:900;color:var(--nb);letter-spacing:-0.5px;}
+.studio-header h1 em{color:var(--g);font-style:normal;}
+.studio-header p{color:var(--mg);font-size:14px;margin-top:6px;}
+
+/* ── TAB NAV ── */
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:32px;}
+.tab{padding:8px 18px;border-radius:24px;font-size:13px;font-weight:700;cursor:pointer;
+  border:2px solid transparent;background:white;color:var(--mg);transition:all .15s;font-family:var(--fb);}
+.tab:hover{border-color:var(--g);color:var(--g);}
+.tab.on{background:var(--g);color:white;border-color:var(--g);}
+
+/* ── GRID ── */
+.pg{display:none;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:28px;}
+.pg.on{display:grid;}
+
+.sw{display:flex;flex-direction:column;gap:6px;}
+.slabel{font-family:var(--fh);font-size:11px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--mg);display:flex;align-items:center;gap:8px;}
+.slabel::after{content:'';flex:1;height:1px;background:var(--bd);}
+
+/* ── PHONE FRAME ── */
+.phone{width:100%;max-width:390px;margin:0 auto;background:white;
+  border-radius:40px;overflow:hidden;position:relative;min-height:800px;
+  box-shadow:0 24px 64px rgba(0,0,0,0.18),0 0 0 8px #1A1A2E,0 0 0 10px #2D2D3E;}
+
+/* ── STATUS BAR ── */
+.sb{height:44px;background:white;display:flex;align-items:center;
+  justify-content:space-between;padding:0 22px;font-size:12px;font-weight:700;color:var(--nb);}
+.sb-r{display:flex;gap:5px;align-items:center;font-size:11px;}
+
+/* ── SHARED COMPONENTS ── */
+.hdr{background:white;padding:12px 16px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);position:sticky;top:0;z-index:10;}
+.back{width:36px;height:36px;background:#F1F5F9;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;flex-shrink:0;}
+.hdr-title{font-family:var(--fh);font-size:17px;font-weight:800;color:var(--nb);flex:1;}
+
+.btn-green{width:100%;background:var(--g);color:white;border:none;padding:16px;
+  border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:var(--fb);}
+.btn-orange{width:100%;background:var(--or);color:white;border:none;padding:16px;
+  border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:var(--fb);}
+
+.bnav{position:sticky;bottom:0;background:white;border-top:1px solid var(--bd);
+  display:flex;padding:6px 0 18px;}
+.bi{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:9px;font-weight:700;color:var(--mg);cursor:pointer;padding:4px 0;}
+.bi.on{color:var(--g);}
+.bi-ic{font-size:20px;}
+.bi-badge{position:relative;display:inline-block;}
+.bi-badge::after{content:'3';position:absolute;top:-4px;right:-6px;width:14px;height:14px;
+  background:var(--or);border-radius:50%;font-size:8px;font-weight:800;color:white;
+  display:flex;align-items:center;justify-content:center;}
+
+.chip{padding:6px 13px;border-radius:20px;font-size:12px;font-weight:700;
+  white-space:nowrap;cursor:pointer;border:1.5px solid var(--bd);color:var(--mg);background:white;}
+.chip.on{background:var(--g);color:white;border-color:var(--g);}
+
+.card{background:white;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);}
+.sec{margin:8px 12px;}
+.stitle{font-family:var(--fh);font-size:16px;font-weight:800;color:var(--nb);
+  padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;}
+.seeall{color:var(--g);font-size:13px;font-weight:700;}
+
+.badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;}
+.badge-green{background:var(--g);color:white;}
+.badge-orange{background:var(--or);color:white;}
+.badge-yellow{background:var(--yw);color:var(--nb);}
+.badge-red{background:#FEE2E2;color:#991B1B;}
+.badge-blue{background:#EFF6FF;color:#1E40AF;}
+.badge-lime{background:#ECFCCB;color:#3F6212;}
+
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.3)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+
+.dot-pulse{width:8px;height:8px;background:var(--yw);border-radius:50%;animation:pulse 1.5s infinite;flex-shrink:0;}
+.dot-green{width:8px;height:8px;background:var(--g);border-radius:50%;animation:pulse 1.5s infinite;flex-shrink:0;}
+
+.form-label{font-size:11px;font-weight:700;color:var(--mg);margin-bottom:5px;display:block;
+  letter-spacing:.05em;text-transform:uppercase;}
+.form-input{width:100%;padding:13px 14px;border:2px solid var(--bd);border-radius:12px;
+  font-size:14px;font-family:var(--fb);font-weight:600;color:var(--nb);outline:none;}
+.form-input.focus{border-color:var(--g);}
+
+/* ── DELIVERY ADDRESS SCREEN ── */
+.addr-map{height:180px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.addr-map::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0,rgba(0,0,0,.03) 1px,transparent 1px,transparent 40px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0,rgba(0,0,0,.03) 1px,transparent 1px,transparent 40px);}
+.map-pin-big{font-size:42px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));animation:bounce .8s infinite alternate;}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.locate-btn{position:absolute;bottom:10px;right:10px;background:white;
+  border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;
+  color:var(--g);display:flex;align-items:center;gap:4px;box-shadow:var(--shadow);}
+
+.addr-saved{margin:0 12px;}
+.addr-row{display:flex;align-items:center;gap:10px;padding:12px 14px;
+  border-bottom:1px solid var(--bd);cursor:pointer;}
+.addr-row:last-child{border-bottom:none;}
+.addr-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:18px;flex-shrink:0;}
+.addr-info{flex:1;}
+.addr-type{font-size:11px;font-weight:800;color:var(--mg);text-transform:uppercase;letter-spacing:.05em;}
+.addr-line{font-size:13px;font-weight:700;color:var(--nb);margin-top:1px;}
+.addr-sub{font-size:11px;color:var(--mg);}
+.addr-sel{width:20px;height:20px;border:2px solid var(--g);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;}
+.addr-sel-in{width:12px;height:12px;background:var(--g);border-radius:50%);}
+
+.add-addr-row{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;}
+.add-addr-ic{width:38px;height:38px;border-radius:10px;background:var(--gl);
+  display:flex;align-items:center;justify-content:center;font-size:20px;}
+.add-addr-label{font-size:14px;font-weight:700;color:var(--g);}
+
+/* ── ADD ADDRESS FORM ── */
+.map-search{margin:10px 12px;background:#F1F5F9;border-radius:12px;
+  padding:11px 14px;display:flex;align-items:center;gap:8px;
+  font-size:14px;font-weight:600;color:var(--mg);}
+.addr-form{padding:12px 16px;}
+.addr-form .form-group{margin-bottom:14px;}
+.addr-type-row{display:flex;gap:8px;margin-bottom:14px;}
+.addr-type-btn{flex:1;padding:8px;border:2px solid var(--bd);border-radius:10px;
+  font-size:12px;font-weight:700;color:var(--mg);background:white;
+  cursor:pointer;text-align:center;}
+.addr-type-btn.on{border-color:var(--g);background:var(--gl);color:var(--gd);}
+
+/* ── NOTIFICATIONS ── */
+.notif-section{padding:6px 0;}
+.notif-date{font-size:11px;font-weight:800;color:var(--mg);padding:10px 16px 6px;
+  text-transform:uppercase;letter-spacing:.07em;}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;
+  border-bottom:1px solid var(--bd);cursor:pointer;position:relative;}
+.notif-item.unread{background:#F0FDF4;}
+.notif-unread-dot{position:absolute;top:16px;right:14px;width:8px;height:8px;
+  background:var(--g);border-radius:50%;}
+.notif-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:20px;flex-shrink:0;}
+.notif-body{flex:1;}
+.notif-title{font-size:13px;font-weight:800;color:var(--nb);line-height:1.3;}
+.notif-desc{font-size:12px;color:var(--mg);margin-top:2px;line-height:1.4;}
+.notif-time{font-size:10px;color:var(--mg);margin-top:4px;font-weight:700;}
+
+/* ── COUPONS ── */
+.coupon-card{margin:0 12px 10px;border-radius:16px;overflow:hidden;
+  border:2px dashed var(--bd);background:white;position:relative;}
+.coupon-card.applied{border-color:var(--g);background:#F0FDF4;}
+.coupon-left{width:8px;height:100%;background:var(--DDE3EB);position:absolute;left:0;top:0;}
+.coupon-inner{padding:14px 14px 14px 16px;}
+.coupon-code{font-family:var(--fh);font-size:18px;font-weight:900;color:var(--nb);
+  letter-spacing:.05em;margin-bottom:4px;}
+.coupon-desc{font-size:12px;color:var(--mg);line-height:1.4;}
+.coupon-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+.coupon-save{font-size:12px;font-weight:800;color:var(--g);}
+.coupon-exp{font-size:11px;color:var(--mg);}
+.apply-coupon-btn{background:var(--g);color:white;border:none;padding:7px 16px;
+  border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--fb);}
+.applied-tag{display:flex;align-items:center;gap:4px;color:var(--gd);font-size:12px;font-weight:800;}
+.coupon-notch{position:absolute;left:-10px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;background:#DDE3EB;border-radius:50%;}
+.coupon-notch-r{position:absolute;right:-10px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;background:#DDE3EB;border-radius:50%;}
+
+.coupon-input-row{display:flex;gap:8px;margin:0 12px 12px;}
+.coupon-input{flex:1;padding:12px 14px;border:2px solid var(--bd);border-radius:12px;
+  font-size:14px;font-weight:600;font-family:var(--fb);color:var(--nb);outline:none;}
+.coupon-input:focus{border-color:var(--g);}
+
+/* ── REVIEWS ── */
+.rating-summary{display:flex;gap:20px;align-items:center;padding:16px;}
+.rating-big{font-family:var(--fh);font-size:52px;font-weight:900;color:var(--nb);}
+.rating-big sub{font-size:18px;color:var(--mg);}
+.rating-bars{flex:1;}
+.rbar-row{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.rbar-label{font-size:11px;font-weight:700;color:var(--mg);width:12px;text-align:right;}
+.rbar-track{flex:1;height:6px;background:var(--bd);border-radius:3px;overflow:hidden;}
+.rbar-fill{height:100%;border-radius:3px;background:var(--yw);}
+.rbar-count{font-size:10px;color:var(--mg);width:20px;}
+.stars{color:var(--yw);font-size:14px;letter-spacing:1px;}
+.review-item{padding:12px 16px;border-top:1px solid var(--bd);}
+.rv-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.rv-avatar{width:32px;height:32px;border-radius:50%;background:var(--gl);
+  display:flex;align-items:center;justify-content:center;font-size:14px;}
+.rv-name{font-size:13px;font-weight:800;color:var(--nb);flex:1;}
+.rv-date{font-size:10px;color:var(--mg);}
+.rv-text{font-size:13px;color:var(--mg);line-height:1.5;}
+.verified-badge{font-size:10px;font-weight:800;color:var(--g);background:var(--gl);
+  padding:2px 7px;border-radius:4px;display:inline-block;margin-top:6px;}
+
+/* ── SUBSCRIPTIONS ── */
+.sub-hero{background:linear-gradient(135deg,#0f5c2e,var(--g));padding:20px 16px;text-align:center;}
+.sub-hero-title{font-family:var(--fh);font-size:22px;font-weight:900;color:white;}
+.sub-hero-desc{font-size:13px;color:rgba(255,255,255,.8);margin-top:4px;}
+.sub-hero-chips{display:flex;gap:6px;justify-content:center;margin-top:12px;}
+.sub-hero-chip{background:rgba(255,255,255,.2);color:white;padding:5px 12px;
+  border-radius:20px;font-size:12px;font-weight:700;}
+
+.sub-card{margin:0 12px 10px;background:white;border-radius:16px;
+  box-shadow:var(--shadow);overflow:hidden;}
+.sub-card-top{display:flex;align-items:center;gap:12px;padding:14px;}
+.sub-img{width:56px;height:56px;background:var(--gl);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.sub-info{flex:1;}
+.sub-name{font-size:14px;font-weight:800;color:var(--nb);}
+.sub-freq{font-size:12px;color:var(--mg);}
+.sub-price{font-size:15px;font-weight:900;color:var(--nb);}
+.sub-disc{font-size:11px;font-weight:700;color:var(--g);}
+.sub-actions{display:flex;border-top:1px solid var(--bd);}
+.sub-act-btn{flex:1;padding:10px;font-size:12px;font-weight:700;border:none;
+  background:white;cursor:pointer;font-family:var(--fb);color:var(--mg);}
+.sub-act-btn.pause{color:var(--or);}
+.sub-act-btn.manage{color:var(--g);}
+.sub-act-btn+.sub-act-btn{border-left:1px solid var(--bd);}
+.sub-next{background:#F8FAFC;padding:8px 14px;font-size:12px;font-weight:600;color:var(--mg);}
+
+.freq-picker{display:flex;gap:8px;padding:0 12px 12px;}
+.freq-btn{flex:1;border:2px solid var(--bd);border-radius:12px;padding:10px;
+  text-align:center;cursor:pointer;background:white;}
+.freq-btn.on{border-color:var(--g);background:var(--gl);}
+.freq-title{font-size:13px;font-weight:800;color:var(--nb);}
+.freq-price{font-size:11px;font-weight:700;color:var(--g);margin-top:2px;}
+
+/* ── WALLET ── */
+.wallet-hero{background:linear-gradient(135deg,#1e3a5f,#3B82F6);padding:24px 20px;position:relative;overflow:hidden;}
+.wallet-hero::before{content:'';position:absolute;right:-30px;top:-30px;
+  width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08);}
+.wallet-balance-label{color:rgba(255,255,255,.75);font-size:12px;font-weight:700;margin-bottom:4px;}
+.wallet-balance{font-family:var(--fh);font-size:40px;font-weight:900;color:white;}
+.wallet-tag{background:rgba(255,255,255,.2);color:white;font-size:11px;font-weight:700;
+  padding:3px 10px;border-radius:20px;display:inline-block;margin-top:8px;}
+.wallet-actions{display:flex;gap:8px;margin-top:16px;}
+.wallet-act{flex:1;background:rgba(255,255,255,.15);color:white;border:none;
+  padding:10px;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--fb);
+  display:flex;flex-direction:column;align-items:center;gap:4px;}
+
+.wallet-txn{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bd);}
+.txn-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.txn-info{flex:1;}
+.txn-title{font-size:13px;font-weight:800;color:var(--nb);}
+.txn-date{font-size:11px;color:var(--mg);}
+.txn-amt{font-size:15px;font-weight:900;}
+.txn-amt.credit{color:var(--g);}
+.txn-amt.debit{color:var(--red);}
+
+/* ── REFERRAL ── */
+.ref-hero{background:linear-gradient(135deg,#7C3AED,#A855F7);padding:28px 20px;text-align:center;position:relative;overflow:hidden;}
+.ref-hero::before{content:'';position:absolute;bottom:-40px;left:-40px;
+  width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08);}
+.ref-hero-icon{font-size:56px;margin-bottom:12px;}
+.ref-hero-title{font-family:var(--fh);font-size:24px;font-weight:900;color:white;}
+.ref-hero-sub{font-size:14px;color:rgba(255,255,255,.8);margin-top:4px;line-height:1.4;}
+.ref-earn{background:rgba(255,255,255,.15);padding:12px;border-radius:14px;margin-top:16px;
+  display:flex;gap:8px;justify-content:center;}
+.ref-earn-item{text-align:center;}
+.ref-earn-val{font-family:var(--fh);font-size:22px;font-weight:900;color:white;}
+.ref-earn-label{font-size:11px;color:rgba(255,255,255,.75);}
+.ref-earn-div{width:1px;background:rgba(255,255,255,.3);}
+.ref-code-box{margin:16px 12px 0;background:white;border-radius:14px;padding:14px 16px;}
+.ref-code-label{font-size:11px;font-weight:700;color:var(--mg);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;}
+.ref-code-row{display:flex;align-items:center;gap:10px;}
+.ref-code{font-family:var(--fh);font-size:22px;font-weight:900;color:var(--nb);letter-spacing:.08em;flex:1;}
+.ref-copy{background:var(--g);color:white;border:none;padding:8px 16px;
+  border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--fb);}
+.ref-share-row{display:flex;gap:8px;margin:12px 12px 0;}
+.share-btn{flex:1;padding:11px;border-radius:12px;border:none;font-size:12px;font-weight:800;
+  cursor:pointer;font-family:var(--fb);display:flex;align-items:center;justify-content:center;gap:4px;}
+.share-whatsapp{background:#25D366;color:white;}
+.share-insta{background:linear-gradient(135deg,#E1306C,#F77737);color:white;}
+.share-more{background:#F1F5F9;color:var(--nb);}
+
+.ref-how-card{margin:12px;background:white;border-radius:14px;padding:14px;box-shadow:var(--shadow);}
+.how-step{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;}
+.how-step:last-child{margin-bottom:0;}
+.how-num{width:28px;height:28px;background:var(--gl);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--gd);flex-shrink:0;}
+.how-text{font-size:13px;font-weight:600;color:var(--mg);line-height:1.4;}
+.how-text strong{color:var(--nb);}
+
+/* ── SETTINGS ── */
+.settings-section{margin:0 12px 10px;background:white;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);}
+.settings-section-title{font-size:11px;font-weight:800;color:var(--mg);
+  padding:12px 14px 6px;text-transform:uppercase;letter-spacing:.07em;}
+.setting-row{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--bd);}
+.setting-row:last-child{border-bottom:none;}
+.setting-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:16px;flex-shrink:0;}
+.setting-label{flex:1;font-size:14px;font-weight:700;color:var(--nb);}
+.setting-sub{font-size:11px;color:var(--mg);}
+.setting-val{font-size:13px;font-weight:700;color:var(--mg);}
+.toggle{width:44px;height:24px;border-radius:12px;background:var(--g);
+  position:relative;cursor:pointer;flex-shrink:0;}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;
+  background:white;border-radius:50%;top:2px;right:2px;transition:right .2s;}
+.toggle.off{background:var(--bd);}
+.toggle.off::after{right:22px;}
+
+/* ── PAYMENT METHOD ── */
+.payment-card{margin:0 12px 10px;background:white;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);}
+.pay-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--bd);}
+.pay-item:last-child{border-bottom:none;}
+.pay-logo{width:48px;height:30px;border-radius:6px;display:flex;align-items:center;
+  justify-content:center;font-size:22px;flex-shrink:0;background:#F8FAFC;}
+.pay-name{font-size:14px;font-weight:800;color:var(--nb);flex:1;}
+.pay-default{font-size:10px;font-weight:800;color:var(--g);background:var(--gl);
+  padding:2px 7px;border-radius:4px;}
+.pay-arrow{color:var(--mg);font-size:16px;}
+.upi-id{font-size:11px;color:var(--mg);}
+.add-pay-btn{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;
+  margin:0 12px 10px;background:white;border-radius:16px;box-shadow:var(--shadow);}
+.add-pay-ic{width:38px;height:38px;border-radius:10px;background:var(--gl);
+  display:flex;align-items:center;justify-content:center;font-size:20px;}
+.add-pay-label{font-size:14px;font-weight:700;color:var(--g);}
+
+/* ── UPI PAYMENT ── */
+.upi-screen{padding:20px 16px;text-align:center;}
+.qr-box{width:180px;height:180px;margin:0 auto 16px;background:white;
+  border:3px solid var(--nb);border-radius:16px;padding:12px;position:relative;}
+.qr-inner{width:100%;height:100%;background:repeating-linear-gradient(
+  0deg,var(--nb) 0,var(--nb) 4px,white 4px,white 8px),
+  repeating-linear-gradient(90deg,var(--nb) 0,var(--nb) 2px,transparent 2px,transparent 8px);
+  border-radius:8px;opacity:.15;}
+.qr-logo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;}
+.upi-label{font-size:13px;color:var(--mg);font-weight:600;margin-bottom:16px;}
+.upi-apps{display:flex;gap:12px;justify-content:center;margin-bottom:16px;}
+.upi-app{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.upi-app-ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#F8FAFC;}
+.upi-app-name{font-size:10px;font-weight:700;color:var(--mg);}
+.upi-timer{display:inline-flex;align-items:center;gap:6px;background:#FEF9C3;
+  color:#92400E;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:16px;}
+
+/* ── ORDER SUCCESS ── */
+.success-screen{background:white;min-height:800px;display:flex;flex-direction:column;align-items:center;}
+.success-animation{padding:40px 20px 0;text-align:center;}
+.success-circle{width:110px;height:110px;background:var(--gl);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:52px;margin:0 auto;
+  border:4px solid var(--g);}
+.success-title{font-family:var(--fh);font-size:24px;font-weight:900;color:var(--nb);margin-top:16px;}
+.success-sub{font-size:14px;color:var(--mg);margin-top:6px;}
+.success-eta{display:inline-flex;align-items:center;gap:6px;background:var(--gl);
+  padding:8px 20px;border-radius:20px;margin-top:14px;}
+.success-eta-text{font-size:14px;font-weight:800;color:var(--gd);}
+.order-summary-card{margin:20px 16px;background:#F8FAFC;border-radius:16px;padding:16px;width:calc(100% - 32px);}
+.os-row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--nb);}
+.os-row:last-child{margin-bottom:0;font-weight:800;font-size:15px;border-top:1px dashed var(--bd);padding-top:8px;}
+.confetti-row{display:flex;justify-content:center;gap:6px;font-size:20px;margin-top:12px;}
+.success-btns{padding:0 16px;width:100%;}
+.success-track-btn{width:100%;background:var(--g);color:white;border:none;padding:16px;
+  border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:var(--fb);margin-bottom:10px;}
+.success-home-btn{width:100%;background:#F1F5F9;color:var(--nb);border:none;padding:14px;
+  border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--fb);}
+
+/* ── HELP / SUPPORT ── */
+.help-hero{background:linear-gradient(135deg,#0f5c2e,var(--g));padding:20px 16px;}
+.help-hero-title{font-family:var(--fh);font-size:20px;font-weight:900;color:white;}
+.help-search{background:white;border-radius:12px;padding:12px 14px;
+  display:flex;align-items:center;gap:8px;margin-top:12px;}
+.help-search-text{font-size:14px;font-weight:600;color:var(--mg);}
+
+.help-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px;}
+.help-cat{background:white;border-radius:14px;padding:16px;text-align:center;
+  box-shadow:var(--shadow);cursor:pointer;}
+.help-cat-ic{font-size:28px;margin-bottom:8px;}
+.help-cat-name{font-size:13px;font-weight:700;color:var(--nb);}
+.help-cat-count{font-size:11px;color:var(--mg);}
+
+.faq-item{padding:14px 16px;border-bottom:1px solid var(--bd);cursor:pointer;}
+.faq-q{font-size:14px;font-weight:700;color:var(--nb);display:flex;justify-content:space-between;}
+.faq-a{font-size:13px;color:var(--mg);margin-top:8px;line-height:1.5;}
+.chat-support-btn{margin:12px;display:flex;align-items:center;gap:10px;
+  background:var(--gl);border-radius:14px;padding:14px;cursor:pointer;}
+.chat-support-ic{width:40px;height:40px;background:var(--g);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.chat-support-text{flex:1;}
+.chat-support-title{font-size:14px;font-weight:800;color:var(--gd);}
+.chat-support-sub{font-size:12px;color:var(--g);}
+
+/* ── DARK STORE / SCHEDULE ── */
+.schedule-cal{margin:12px;background:white;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);}
+.cal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;}
+.cal-month{font-family:var(--fh);font-size:15px;font-weight:800;color:var(--nb);}
+.cal-nav{width:28px;height:28px;border-radius:8px;background:#F1F5F9;
+  display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 8px 8px;}
+.cal-day-head{text-align:center;font-size:10px;font-weight:700;color:var(--mg);padding:4px 0;}
+.cal-day{text-align:center;padding:6px 2px;font-size:13px;font-weight:600;cursor:pointer;border-radius:8px;}
+.cal-day.today{background:var(--g);color:white;font-weight:800;}
+.cal-day.sel{background:var(--gl);color:var(--gd);font-weight:800;}
+.cal-day.past{color:var(--bd);}
+.time-slots{padding:0 12px 12px;}
+.time-slot-row{display:flex;gap:8px;flex-wrap:wrap;}
+.time-slot{padding:8px 14px;border:1.5px solid var(--bd);border-radius:10px;
+  font-size:12px;font-weight:700;color:var(--nb);cursor:pointer;background:white;}
+.time-slot.on{border-color:var(--g);background:var(--gl);color:var(--gd);}
+.time-slot.full{color:var(--mg);background:#F8FAFC;cursor:not-allowed;}
+
+/* ── EMPTY CART / ORDER ── */
+.empty-state{padding:50px 24px;text-align:center;background:white;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.empty-emoji{font-size:80px;margin-bottom:16px;}
+.empty-title{font-family:var(--fh);font-size:22px;font-weight:900;color:var(--nb);}
+.empty-desc{font-size:14px;color:var(--mg);margin-top:8px;line-height:1.5;}
+.empty-cta{background:var(--g);color:white;border:none;padding:14px 32px;
+  border-radius:12px;font-size:15px;font-weight:800;margin-top:20px;cursor:pointer;font-family:var(--fb);}
+
+/* ── LANGUAGE PICKER ── */
+.lang-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--bd);cursor:pointer;}
+.lang-item:last-child{border-bottom:none;}
+.lang-flag{font-size:22px;}
+.lang-name{font-size:15px;font-weight:700;color:var(--nb);flex:1;}
+.lang-native{font-size:13px;color:var(--mg);}
+.lang-sel{width:20px;height:20px;border:2px solid var(--g);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;}
+.lang-sel.on::after{content:'';width:12px;height:12px;background:var(--g);border-radius:50%;display:block;}
+
+/* ── RATE ORDER ── */
+.rate-screen{padding:24px 16px;}
+.rate-items{margin-bottom:20px;}
+.rate-item{display:flex;align-items:center;gap:10px;background:white;border-radius:12px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow);}
+.rate-item-img{width:40px;height:40px;background:var(--gl);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.rate-item-name{font-size:13px;font-weight:700;color:var(--nb);flex:1;}
+.star-rate{display:flex;gap:4px;}
+.star{font-size:24px;cursor:pointer;}
+.star.filled{color:var(--yw);}
+.star.empty{color:var(--bd);}
+.rate-overall{text-align:center;margin-bottom:20px;}
+.rate-overall-label{font-size:14px;font-weight:700;color:var(--mg);margin-bottom:8px;}
+.rate-overall-stars{display:flex;gap:6px;justify-content:center;font-size:36px;}
+.rate-rider{background:white;border-radius:14px;padding:14px;box-shadow:var(--shadow);margin-bottom:16px;}
+.rate-comment{width:100%;border:2px solid var(--bd);border-radius:12px;padding:12px;
+  font-size:13px;font-family:var(--fb);font-weight:600;color:var(--nb);height:80px;resize:none;outline:none;}
+.rate-comment:focus{border-color:var(--g);}
+.quick-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.quick-tag{padding:6px 12px;border:1.5px solid var(--bd);border-radius:20px;
+  font-size:12px;font-weight:700;color:var(--mg);cursor:pointer;}
+.quick-tag.on{border-color:var(--g);background:var(--gl);color:var(--gd);}
+</style>
+</head>
+<body>
+<div class="studio">
+  <div class="studio-header">
+    <h1>⚡ <em>Zappy</em> — Complete UI Kit (Part 2)</h1>
+    <p>All remaining screens · Blinkit-style with Zappy branding · 390px mobile frames</p>
+  </div>
+
+  <!-- TAB NAV -->
+  <div class="tab-nav">
+    <button class="tab on" onclick="show('address')">📍 Address</button>
+    <button class="tab" onclick="show('notif')">🔔 Notifications</button>
+    <button class="tab" onclick="show('coupons')">🏷 Coupons</button>
+    <button class="tab" onclick="show('sub')">🔁 Subscriptions</button>
+    <button class="tab" onclick="show('payment')">💳 Payments</button>
+    <button class="tab" onclick="show('wallet')">👛 Wallet</button>
+    <button class="tab" onclick="show('reviews')">⭐ Reviews</button>
+    <button class="tab" onclick="show('success')">✅ Order Success</button>
+    <button class="tab" onclick="show('referral')">🎁 Referral</button>
+    <button class="tab" onclick="show('help')">💬 Help</button>
+    <button class="tab" onclick="show('settings')">⚙️ Settings</button>
+    <button class="tab" onclick="show('rate')">📝 Rate Order</button>
+  </div>
+
+  <!-- ======== ADDRESS ======== -->
+  <div class="pg on" id="pg-address">
+
+    <div class="sw">
+      <div class="slabel">16 · Saved Addresses</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">My Addresses</div>
+          <div style="color:var(--g);font-size:13px;font-weight:800;cursor:pointer;">+ Add New</div>
+        </div>
+        <div style="background:white;margin:10px 12px 8px;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);">
+          <div class="add-addr-row">
+            <div class="add-addr-ic">+</div>
+            <div class="add-addr-label">Add a new address</div>
+          </div>
+        </div>
+        <div style="background:white;margin:0 12px;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);">
+          <div style="font-size:11px;font-weight:800;color:var(--mg);padding:10px 14px 6px;text-transform:uppercase;letter-spacing:.07em;">Saved Addresses</div>
+          <div class="addr-row">
+            <div class="addr-ic" style="background:#DCFCE7;">🏠</div>
+            <div class="addr-info">
+              <div class="addr-type">Home</div>
+              <div class="addr-line">14/2, Nilgiris Road, Kotagiri</div>
+              <div class="addr-sub">Tamil Nadu — 643217</div>
+            </div>
+            <div class="addr-sel"><div class="addr-sel-in" style="width:12px;height:12px;background:var(--g);border-radius:50%;"></div></div>
+          </div>
+          <div class="addr-row">
+            <div class="addr-ic" style="background:#EFF6FF;">🏢</div>
+            <div class="addr-info">
+              <div class="addr-type">Office</div>
+              <div class="addr-line">Kotagiri IT Park, Block B</div>
+              <div class="addr-sub">Tamil Nadu — 643217</div>
+            </div>
+            <div class="addr-sel"></div>
+          </div>
+          <div class="addr-row" style="border-bottom:none;">
+            <div class="addr-ic" style="background:#FDF4FF;">👨‍👩‍👧</div>
+            <div class="addr-info">
+              <div class="addr-type">Parents</div>
+              <div class="addr-line">45, MG Road, Ooty</div>
+              <div class="addr-sub">Tamil Nadu — 643001</div>
+            </div>
+            <div class="addr-sel"></div>
+          </div>
+        </div>
+        <div style="padding:16px;">
+          <button class="btn-green">Deliver to Home →</button>
+        </div>
+        <div class="bnav">
+          <div class="bi"><div class="bi-ic">🏠</div>Home</div>
+          <div class="bi"><div class="bi-ic">🔍</div>Search</div>
+          <div class="bi"><div class="bi-ic">🛒</div>Cart</div>
+          <div class="bi"><div class="bi-ic">📦</div>Orders</div>
+          <div class="bi on"><div class="bi-ic">👤</div>Profile</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sw">
+      <div class="slabel">17 · Add New Address</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">Add New Address</div>
+        </div>
+        <div class="addr-map">
+          <div class="map-pin-big">📍</div>
+          <div class="locate-btn">🎯 Use my location</div>
+        </div>
+        <div class="map-search"><span>🔍</span><span class="help-search-text">Search for area, street name…</span></div>
+        <div class="addr-form" style="padding:12px 16px 8px;">
+          <div style="font-size:13px;font-weight:700;color:var(--g);background:var(--gl);padding:8px 12px;border-radius:10px;margin-bottom:14px;">📍 14/2, Nilgiris Road, Kotagiri, TN 643217</div>
+          <div class="form-group"><label class="form-label">Flat / House No.</label><input class="form-input focus" value="14/2" readonly></div>
+          <div class="form-group"><label class="form-label">Floor (optional)</label><input class="form-input" value="Ground Floor" readonly></div>
+          <div class="form-group"><label class="form-label">Landmark</label><input class="form-input" value="Near Zappy Warehouse" readonly></div>
+          <div class="form-group"><label class="form-label" style="margin-bottom:8px;">Save As</label>
+            <div class="addr-type-row">
+              <div class="addr-type-btn on">🏠 Home</div>
+              <div class="addr-type-btn">🏢 Office</div>
+              <div class="addr-type-btn">📍 Other</div>
+            </div>
+          </div>
+          <button class="btn-green">Save Address →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== NOTIFICATIONS ======== -->
+  <div class="pg" id="pg-notif">
+
+    <div class="sw">
+      <div class="slabel">18 · Notifications</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">Notifications</div>
+          <div style="color:var(--g);font-size:13px;font-weight:700;cursor:pointer;">Mark all read</div>
+        </div>
+        <div class="notif-section">
+          <div class="notif-date">Today</div>
+          <div class="notif-item unread">
+            <div class="notif-unread-dot"></div>
+            <div class="notif-ic" style="background:#DCFCE7;">🛵</div>
+            <div class="notif-body">
+              <div class="notif-title">Your order is on the way! 🚀</div>
+              <div class="notif-desc">Rajan Kumar is 2 km away. ETA: ~8 minutes. Order #ZP-20482</div>
+              <div class="notif-time">2 min ago</div>
+            </div>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-unread-dot"></div>
+            <div class="notif-ic" style="background:#FEF9C3;">⚡</div>
+            <div class="notif-body">
+              <div class="notif-title">Flash Deal! 40% off on Fruits 🍎</div>
+              <div class="notif-desc">Hurry! Deal ends in 1 hour. Use code FRUIT40</div>
+              <div class="notif-time">15 min ago</div>
+            </div>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-unread-dot"></div>
+            <div class="notif-ic" style="background:#EFF6FF;">🏷</div>
+            <div class="notif-body">
+              <div class="notif-title">New coupon added to your account!</div>
+              <div class="notif-desc">ZAPPY20 — Get 20% off on your next order (max ₹80)</div>
+              <div class="notif-time">1 hr ago</div>
+            </div>
+          </div>
+          <div class="notif-date">Yesterday</div>
+          <div class="notif-item">
+            <div class="notif-ic" style="background:#F0FDF4;">✅</div>
+            <div class="notif-body">
+              <div class="notif-title">Order Delivered! Rate your experience ⭐</div>
+              <div class="notif-desc">Order #ZP-20411 was delivered. How was it?</div>
+              <div class="notif-time">Yesterday, 6:52 PM</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-ic" style="background:#FEE2E2;">🔔</div>
+            <div class="notif-body">
+              <div class="notif-title">Daily subscription reminder 🥛</div>
+              <div class="notif-desc">Your Amul Milk (500ml) will be delivered tomorrow at 7 AM</div>
+              <div class="notif-time">Yesterday, 8:00 PM</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-ic" style="background:#FDF4FF;">🎁</div>
+            <div class="notif-body">
+              <div class="notif-title">Your friend Priya joined Zappy!</div>
+              <div class="notif-desc">You earned ₹50 referral bonus. Added to your wallet!</div>
+              <div class="notif-time">Yesterday, 3:15 PM</div>
+            </div>
+          </div>
+          <div class="notif-date">2 days ago</div>
+          <div class="notif-item">
+            <div class="notif-ic" style="background:#F8FAFC;">📦</div>
+            <div class="notif-body">
+              <div class="notif-title">New arrivals in Organic section 🌿</div>
+              <div class="notif-desc">Organic Spinach, Tomatoes, and Carrots now available</div>
+              <div class="notif-time">Apr 20, 10:00 AM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== COUPONS ======== -->
+  <div class="pg" id="pg-coupons">
+
+    <div class="sw">
+      <div class="slabel">19 · Coupons & Offers</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">Coupons & Offers</div>
+        </div>
+        <div class="coupon-input-row" style="margin-top:12px;">
+          <input class="coupon-input" placeholder="Enter coupon code..." readonly>
+          <button style="background:var(--g);color:white;border:none;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:var(--fb);">Apply</button>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:var(--mg);padding:4px 12px 10px;text-transform:uppercase;letter-spacing:.07em;">3 Coupons Available</div>
+        <div class="coupon-card applied">
+          <div class="coupon-notch"></div><div class="coupon-notch-r"></div>
+          <div class="coupon-inner">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <div class="coupon-code">ZAPPY10</div>
+              <div class="badge badge-green">APPLIED ✓</div>
+            </div>
+            <div class="coupon-desc">10% off on orders above ₹199. Max discount ₹50.</div>
+            <div class="coupon-foot">
+              <div class="coupon-save">💰 You save ₹17.20</div>
+              <div class="applied-tag">✅ Applied</div>
+            </div>
+          </div>
+        </div>
+        <div class="coupon-card">
+          <div class="coupon-notch"></div><div class="coupon-notch-r"></div>
+          <div class="coupon-inner">
+            <div class="coupon-code">FRESH20</div>
+            <div class="coupon-desc">20% off on Fresh Fruits & Vegetables. Min order ₹149.</div>
+            <div class="coupon-foot">
+              <div>
+                <div class="coupon-save">Save up to ₹80</div>
+                <div class="coupon-exp">Expires Apr 30, 2025</div>
+              </div>
+              <button class="apply-coupon-btn">Apply</button>
+            </div>
+          </div>
+        </div>
+        <div class="coupon-card">
+          <div class="coupon-notch"></div><div class="coupon-notch-r"></div>
+          <div class="coupon-inner">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <div class="coupon-code">NEWUSER50</div>
+              <div class="badge badge-orange">1st ORDER</div>
+            </div>
+            <div class="coupon-desc">Flat ₹50 off on your first order. No minimum order value!</div>
+            <div class="coupon-foot">
+              <div>
+                <div class="coupon-save">Save ₹50 flat</div>
+                <div class="coupon-exp">Expires May 15, 2025</div>
+              </div>
+              <button class="apply-coupon-btn">Apply</button>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:var(--mg);padding:8px 12px 8px;text-transform:uppercase;letter-spacing:.07em;">Expired</div>
+        <div class="coupon-card" style="opacity:.5;">
+          <div class="coupon-notch"></div><div class="coupon-notch-r"></div>
+          <div class="coupon-inner">
+            <div class="coupon-code" style="color:var(--mg);">DIWALI30</div>
+            <div class="coupon-desc">30% off sitewide — Diwali Special</div>
+            <div class="coupon-foot">
+              <div class="coupon-exp" style="color:var(--red);">❌ Expired Apr 15, 2025</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== SUBSCRIPTIONS ======== -->
+  <div class="pg" id="pg-sub">
+
+    <div class="sw">
+      <div class="slabel">20 · Daily Subscriptions</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="sub-hero">
+          <div style="margin-bottom:4px;"><div class="back" style="background:rgba(255,255,255,.2);color:white;">←</div></div>
+          <div class="sub-hero-title">Daily Essentials 🔁</div>
+          <div class="sub-hero-desc">Never run out of the basics. Subscribe and save 5–10%.</div>
+          <div class="sub-hero-chips">
+            <div class="sub-hero-chip">Daily</div>
+            <div class="sub-hero-chip">Every 2 days</div>
+            <div class="sub-hero-chip">Weekly</div>
+          </div>
+        </div>
+        <div style="padding:10px 0;">
+          <div style="font-size:13px;font-weight:800;color:var(--mg);padding:8px 16px 4px;text-transform:uppercase;letter-spacing:.06em;">Active Subscriptions (2)</div>
+          <div class="sub-card">
+            <div class="sub-card-top">
+              <div class="sub-img">🥛</div>
+              <div class="sub-info">
+                <div class="sub-name">Amul Full Cream Milk</div>
+                <div class="sub-freq">500ml · Daily · 7:00 AM</div>
+                <div class="sub-price">₹25/day <span class="sub-disc">You save ₹2.5/day</span></div>
+              </div>
+            </div>
+            <div class="sub-next">📅 Next delivery: Tomorrow, Apr 23</div>
+            <div class="sub-actions">
+              <button class="sub-act-btn pause">⏸ Pause</button>
+              <button class="sub-act-btn">Skip Tomorrow</button>
+              <button class="sub-act-btn manage">Manage</button>
+            </div>
+          </div>
+          <div class="sub-card">
+            <div class="sub-card-top">
+              <div class="sub-img">🥚</div>
+              <div class="sub-info">
+                <div class="sub-name">Farm Fresh Eggs</div>
+                <div class="sub-freq">12 pcs · Every 3 days</div>
+                <div class="sub-price">₹85/order <span class="sub-disc">Save ₹4/order</span></div>
+              </div>
+            </div>
+            <div class="sub-next">📅 Next delivery: Apr 25</div>
+            <div class="sub-actions">
+              <button class="sub-act-btn pause">⏸ Pause</button>
+              <button class="sub-act-btn">Skip Next</button>
+              <button class="sub-act-btn manage">Manage</button>
+            </div>
+          </div>
+          <div style="font-size:13px;font-weight:800;color:var(--mg);padding:8px 16px 4px;text-transform:uppercase;letter-spacing:.06em;">Recommended to Subscribe</div>
+          <div class="sub-card" style="border:2px dashed var(--bd);">
+            <div class="sub-card-top">
+              <div class="sub-img">🍞</div>
+              <div class="sub-info">
+                <div class="sub-name">Modern Bread Sliced</div>
+                <div class="sub-freq">400g · Available daily / weekly</div>
+                <div class="sub-price">₹38 <span class="sub-disc">Subscribe to save 8%</span></div>
+              </div>
+            </div>
+            <div style="padding:0 14px 12px;"><button class="btn-green" style="padding:10px;">+ Subscribe Now</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sw">
+      <div class="slabel">21 · Schedule Delivery</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">Schedule Delivery</div>
+        </div>
+        <div style="padding:10px 0;">
+          <div style="font-size:13px;font-weight:700;color:var(--mg);padding:0 16px 8px;">Choose delivery frequency:</div>
+          <div class="freq-picker">
+            <div class="freq-btn on"><div class="freq-title">Daily</div><div class="freq-price">Save 10%</div></div>
+            <div class="freq-btn"><div class="freq-title">Every 2 Days</div><div class="freq-price">Save 7%</div></div>
+            <div class="freq-btn"><div class="freq-title">Weekly</div><div class="freq-price">Save 5%</div></div>
+          </div>
+          <div class="schedule-cal">
+            <div class="cal-header">
+              <div class="cal-nav">‹</div>
+              <div class="cal-month">April 2025</div>
+              <div class="cal-nav">›</div>
+            </div>
+            <div class="cal-days">
+              <div class="cal-day-head">S</div><div class="cal-day-head">M</div><div class="cal-day-head">T</div><div class="cal-day-head">W</div><div class="cal-day-head">T</div><div class="cal-day-head">F</div><div class="cal-day-head">S</div>
+              <div class="cal-day past">1</div><div class="cal-day past">2</div><div class="cal-day past">3</div><div class="cal-day past">4</div><div class="cal-day past">5</div><div class="cal-day past">6</div><div class="cal-day past">7</div>
+              <div class="cal-day past">8</div><div class="cal-day past">9</div><div class="cal-day past">10</div><div class="cal-day past">11</div><div class="cal-day past">12</div><div class="cal-day past">13</div><div class="cal-day past">14</div>
+              <div class="cal-day past">15</div><div class="cal-day past">16</div><div class="cal-day past">17</div><div class="cal-day past">18</div><div class="cal-day past">19</div><div class="cal-day past">20</div><div class="cal-day past">21</div>
+              <div class="cal-day today">22</div><div class="cal-day sel">23</div><div class="cal-day">24</div><div class="cal-day">25</div><div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day">28</div>
+            </div>
+          </div>
+          <div style="padding:0 12px 8px;font-size:13px;font-weight:700;color:var(--mg);">Select start time:</div>
+          <div class="time-slots">
+            <div class="time-slot-row">
+              <div class="time-slot on">7:00 AM</div>
+              <div class="time-slot">8:00 AM</div>
+              <div class="time-slot full">9:00 AM (Full)</div>
+              <div class="time-slot">6:00 PM</div>
+            </div>
+          </div>
+          <div style="padding:8px 12px 0;"><button class="btn-green">Confirm Schedule →</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== PAYMENT ======== -->
+  <div class="pg" id="pg-payment">
+
+    <div class="sw">
+      <div class="slabel">22 · Payment Methods</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">Payment Methods</div>
+        </div>
+        <div style="padding:10px 0;">
+          <div style="font-size:11px;font-weight:800;color:var(--mg);padding:8px 16px 6px;text-transform:uppercase;letter-spacing:.07em;">UPI</div>
+          <div class="payment-card">
+            <div class="pay-item">
+              <div class="pay-logo">📱</div>
+              <div style="flex:1;">
+                <div class="pay-name">surya@okaxis</div>
+                <div class="upi-id">Google Pay · Linked ✓</div>
+              </div>
+              <div class="pay-default">Default</div>
+              <div class="pay-arrow">›</div>
+            </div>
+            <div class="pay-item" style="border-bottom:none;">
+              <div class="pay-logo">📲</div>
+              <div style="flex:1;">
+                <div class="pay-name">9876543210@paytm</div>
+                <div class="upi-id">Paytm · Linked ✓</div>
+              </div>
+              <div class="pay-arrow">›</div>
+            </div>
+          </div>
+          <div style="font-size:11px;font-weight:800;color:var(--mg);padding:8px 16px 6px;text-transform:uppercase;letter-spacing:.07em;">Credit & Debit Cards</div>
+          <div class="payment-card">
+            <div class="pay-item">
+              <div class="pay-logo" style="background:linear-gradient(135deg,#1a1a2e,#2563EB);">💳</div>
+              <div style="flex:1;">
+                <div class="pay-name">HDFC Visa ···· 4521</div>
+                <div class="upi-id">Expires 08/27</div>
+              </div>
+              <div class="pay-arrow">›</div>
+            </div>
+            <div class="pay-item" style="border-bottom:none;">
+              <div class="pay-logo" style="background:linear-gradient(135deg,#7C3AED,#A855F7);">💳</div>
+              <div style="flex:1;">
+                <div class="pay-name">Axis Mastercard ···· 8832</div>
+                <div class="upi-id">Expires 03/26</div>
+              </div>
+              <div class="pay-arrow">›</div>
+            </div>
+          </div>
+          <div class="add-pay-btn">
+            <div class="add-pay-ic">+</div>
+            <div class="add-pay-label">Add New UPI / Card</div>
+          </div>
+          <div style="font-size:11px;font-weight:800;color:var(--mg);padding:4px 16px 6px;text-transform:uppercase;letter-spacing:.07em;">Other Options</div>
+          <div class="payment-card">
+            <div class="pay-item">
+              <div class="pay-logo" style="background:#FFFBEB;">👛</div>
+              <div style="flex:1;"><div class="pay-name">Zappy Wallet</div><div class="upi-id">Balance: ₹150.00</div></div>
+              <div class="pay-arrow">›</div>
+            </div>
+            <div class="pay-item" style="border-bottom:none;">
+              <div class="pay-logo" style="background:#F0FDF4;">💵</div>
+              <div style="flex:1;"><div class="pay-name">Cash on Delivery</div><div class="upi-id">Available for orders up to ₹1,000</div></div>
+              <div class="pay-arrow">›</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sw">
+      <div class="slabel">23 · UPI Payment Screen</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">Pay with UPI</div>
+        </div>
+        <div style="background:white;padding:16px;margin:10px 12px;border-radius:16px;box-shadow:var(--shadow);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:14px;font-weight:700;color:var(--mg);">
+            <span>Order Total</span><span style="font-size:20px;font-weight:900;color:var(--nb);">₹163.40</span>
+          </div>
+          <div style="font-size:12px;color:var(--g);font-weight:700;">3 items · Zappy order #ZP-20483</div>
+        </div>
+        <div class="upi-screen">
+          <div class="upi-timer"><div class="dot-pulse" style="background:var(--or);"></div>Expires in 09:45</div>
+          <div class="qr-box">
+            <div class="qr-inner"></div>
+            <div class="qr-logo">⚡</div>
+          </div>
+          <div class="upi-label">Scan with any UPI app to pay ₹163.40</div>
+          <div style="font-size:12px;font-weight:700;color:var(--mg);margin-bottom:10px;">— or pay directly —</div>
+          <div class="upi-apps">
+            <div class="upi-app"><div class="upi-app-ic">💚</div><div class="upi-app-name">GPay</div></div>
+            <div class="upi-app"><div class="upi-app-ic">🟦</div><div class="upi-app-name">PhonePe</div></div>
+            <div class="upi-app"><div class="upi-app-ic">🔵</div><div class="upi-app-name">Paytm</div></div>
+            <div class="upi-app"><div class="upi-app-ic">🏦</div><div class="upi-app-name">BHIM</div></div>
+          </div>
+        </div>
+        <div style="padding:0 16px 16px;">
+          <button class="btn-green">Open UPI App →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== WALLET ======== -->
+  <div class="pg" id="pg-wallet">
+
+    <div class="sw">
+      <div class="slabel">24 · Zappy Wallet</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr" style="background:transparent;box-shadow:none;position:absolute;top:44px;left:0;right:0;z-index:10;">
+          <div class="back" style="background:rgba(255,255,255,.2);color:white;">←</div>
+          <div class="hdr-title" style="color:white;">Zappy Wallet</div>
+        </div>
+        <div class="wallet-hero" style="padding-top:56px;">
+          <div class="wallet-balance-label">Total Balance</div>
+          <div class="wallet-balance">₹ 150.00</div>
+          <div class="wallet-tag">💎 Zappy Wallet</div>
+          <div class="wallet-actions">
+            <button class="wallet-act"><span>➕</span>Add Money</button>
+            <button class="wallet-act"><span>📤</span>Transfer</button>
+            <button class="wallet-act"><span>🕐</span>History</button>
+          </div>
+        </div>
+        <div style="padding:12px 0;">
+          <div style="font-size:13px;font-weight:800;color:var(--mg);padding:0 16px 8px;text-transform:uppercase;letter-spacing:.07em;">Recent Transactions</div>
+          <div style="background:white;margin:0 12px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);">
+            <div class="wallet-txn">
+              <div class="txn-ic" style="background:#DCFCE7;">💰</div>
+              <div class="txn-info">
+                <div class="txn-title">Referral Bonus — Priya joined!</div>
+                <div class="txn-date">Today, 11:24 AM</div>
+              </div>
+              <div class="txn-amt credit">+₹50</div>
+            </div>
+            <div class="wallet-txn">
+              <div class="txn-ic" style="background:#FEE2E2;">🛒</div>
+              <div class="txn-info">
+                <div class="txn-title">Order #ZP-20411</div>
+                <div class="txn-date">Yesterday, 6:45 PM</div>
+              </div>
+              <div class="txn-amt debit">-₹347</div>
+            </div>
+            <div class="wallet-txn">
+              <div class="txn-ic" style="background:#DCFCE7;">🎁</div>
+              <div class="txn-info">
+                <div class="txn-title">Cashback — Flash Deal Offer</div>
+                <div class="txn-date">Apr 20, 2:10 PM</div>
+              </div>
+              <div class="txn-amt credit">+₹25</div>
+            </div>
+            <div class="wallet-txn">
+              <div class="txn-ic" style="background:#EFF6FF;">💳</div>
+              <div class="txn-info">
+                <div class="txn-title">Added via HDFC Visa ···· 4521</div>
+                <div class="txn-date">Apr 18, 9:00 AM</div>
+              </div>
+              <div class="txn-amt credit">+₹500</div>
+            </div>
+            <div class="wallet-txn" style="border-bottom:none;">
+              <div class="txn-ic" style="background:#FEE2E2;">🛒</div>
+              <div class="txn-info">
+                <div class="txn-title">Order #ZP-20398</div>
+                <div class="txn-date">Apr 18, 3:10 PM</div>
+              </div>
+              <div class="txn-amt debit">-₹129</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== REVIEWS ======== -->
+  <div class="pg" id="pg-reviews">
+
+    <div class="sw">
+      <div class="slabel">25 · Product Reviews</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">Reviews · Farm Fresh Tomatoes</div>
+        </div>
+        <div style="background:white;">
+          <div class="rating-summary">
+            <div style="text-align:center;">
+              <div class="rating-big">4.6<sub>/5</sub></div>
+              <div class="stars">★★★★★</div>
+              <div style="font-size:11px;color:var(--mg);margin-top:2px;">124 reviews</div>
+            </div>
+            <div class="rating-bars">
+              <div class="rbar-row"><div class="rbar-label">5</div><div class="rbar-track"><div class="rbar-fill" style="width:72%"></div></div><div class="rbar-count">89</div></div>
+              <div class="rbar-row"><div class="rbar-label">4</div><div class="rbar-track"><div class="rbar-fill" style="width:18%"></div></div><div class="rbar-count">22</div></div>
+              <div class="rbar-row"><div class="rbar-label">3</div><div class="rbar-track"><div class="rbar-fill" style="width:5%"></div></div><div class="rbar-count">7</div></div>
+              <div class="rbar-row"><div class="rbar-label">2</div><div class="rbar-track"><div class="rbar-fill" style="width:2%"></div></div><div class="rbar-count">3</div></div>
+              <div class="rbar-row"><div class="rbar-label">1</div><div class="rbar-track"><div class="rbar-fill" style="width:2%"></div></div><div class="rbar-count">3</div></div>
+            </div>
+          </div>
+          <div class="review-item">
+            <div class="rv-head">
+              <div class="rv-avatar">😊</div>
+              <div class="rv-name">Surya K.</div>
+              <div class="stars" style="font-size:12px;">★★★★★</div>
+              <div class="rv-date">Apr 20</div>
+            </div>
+            <div class="rv-text">Super fresh tomatoes! Arrived in exactly 12 minutes. The quality is exactly like market-fresh. Will definitely reorder.</div>
+            <div class="verified-badge">✅ Verified Buyer</div>
+          </div>
+          <div class="review-item">
+            <div class="rv-head">
+              <div class="rv-avatar">🙂</div>
+              <div class="rv-name">Priya M.</div>
+              <div class="stars" style="font-size:12px;">★★★★☆</div>
+              <div class="rv-date">Apr 18</div>
+            </div>
+            <div class="rv-text">Good quality. One out of the 6 tomatoes was slightly overripe but rest were great. Delivery was super fast!</div>
+            <div class="verified-badge">✅ Verified Buyer</div>
+          </div>
+          <div class="review-item">
+            <div class="rv-head">
+              <div class="rv-avatar">😄</div>
+              <div class="rv-name">Ravi T.</div>
+              <div class="stars" style="font-size:12px;">★★★★★</div>
+              <div class="rv-date">Apr 15</div>
+            </div>
+            <div class="rv-text">Best grocery delivery in Kotagiri! Fresh produce, amazing prices, and the delivery guy was super polite. 10/10!</div>
+            <div class="verified-badge">✅ Verified Buyer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sw">
+      <div class="slabel">26 · Rate Your Order</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">Rate Your Order</div>
+        </div>
+        <div class="rate-screen">
+          <div class="rate-overall">
+            <div class="rate-overall-label">How was your overall experience?</div>
+            <div class="rate-overall-stars">
+              <span class="star filled">★</span><span class="star filled">★</span>
+              <span class="star filled">★</span><span class="star filled">★</span>
+              <span class="star empty">★</span>
+            </div>
+          </div>
+          <div class="rate-rider" style="margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:44px;height:44px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid var(--g);">🧑</div>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:800;color:var(--nb);">Rate Rajan Kumar</div>
+                <div style="font-size:11px;color:var(--mg);">Your delivery rider</div>
+              </div>
+              <div class="star-rate">
+                <span class="star filled" style="font-size:22px;">★</span>
+                <span class="star filled" style="font-size:22px;">★</span>
+                <span class="star filled" style="font-size:22px;">★</span>
+                <span class="star filled" style="font-size:22px;">★</span>
+                <span class="star filled" style="font-size:22px;">★</span>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--mg);margin-bottom:8px;">What did you love?</div>
+          <div class="quick-tags">
+            <div class="quick-tag on">⚡ Fast Delivery</div>
+            <div class="quick-tag on">🌿 Fresh Products</div>
+            <div class="quick-tag on">💰 Great Prices</div>
+            <div class="quick-tag">📦 Great Packaging</div>
+            <div class="quick-tag">😊 Polite Rider</div>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--mg);margin-bottom:8px;">Add a comment (optional)</div>
+          <textarea class="rate-comment" placeholder="Tell us what you loved or how we can improve..." readonly></textarea>
+          <div style="margin-top:14px;"><button class="btn-green">Submit Review →</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== ORDER SUCCESS ======== -->
+  <div class="pg" id="pg-success">
+
+    <div class="sw">
+      <div class="slabel">27 · Order Placed Successfully</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="success-screen">
+          <div class="success-animation">
+            <div class="success-circle">✅</div>
+            <div class="success-title">Order Placed! 🎉</div>
+            <div class="success-sub">Sit back, we're packing your order</div>
+            <div class="success-eta"><div class="dot-green"></div><div class="success-eta-text">Arriving in 10–15 minutes</div></div>
+            <div class="confetti-row">🎊 🥦 🍅 🥛 🎊</div>
+          </div>
+          <div class="order-summary-card">
+            <div class="os-row"><span>Order ID</span><span style="font-family:monospace;font-weight:800;">#ZP-20483</span></div>
+            <div class="os-row"><span>Items (3)</span><span>🍅 🥛 🥚</span></div>
+            <div class="os-row"><span>Payment</span><span>UPI — ✅ Paid</span></div>
+            <div class="os-row"><span>Deliver to</span><span>🏠 Home</span></div>
+            <div class="os-row"><span>Grand Total</span><span style="color:var(--g);">₹163.40</span></div>
+          </div>
+          <div class="success-btns">
+            <button class="success-track-btn">🛵 Track Order Live</button>
+            <button class="success-home-btn">← Continue Shopping</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sw">
+      <div class="slabel">28 · Empty Cart State</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">My Cart</div>
+        </div>
+        <div class="empty-state">
+          <div class="empty-emoji">🛒</div>
+          <div class="empty-title">Cart is empty!</div>
+          <div class="empty-desc">You haven't added anything yet. Start shopping for fresh groceries.</div>
+          <button class="empty-cta">Browse Products →</button>
+        </div>
+        <div class="bnav">
+          <div class="bi"><div class="bi-ic">🏠</div>Home</div>
+          <div class="bi"><div class="bi-ic">🔍</div>Search</div>
+          <div class="bi on"><div class="bi-ic">🛒</div>Cart</div>
+          <div class="bi"><div class="bi-ic">📦</div>Orders</div>
+          <div class="bi"><div class="bi-ic">👤</div>Profile</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== REFERRAL ======== -->
+  <div class="pg" id="pg-referral">
+
+    <div class="sw">
+      <div class="slabel">29 · Refer & Earn</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="ref-hero">
+          <div class="back" style="background:rgba(255,255,255,.2);color:white;margin-bottom:10px;">←</div>
+          <div class="ref-hero-icon">🎁</div>
+          <div class="ref-hero-title">Refer & Earn!</div>
+          <div class="ref-hero-sub">Invite friends to Zappy and both of you earn rewards!</div>
+          <div class="ref-earn">
+            <div class="ref-earn-item"><div class="ref-earn-val">₹50</div><div class="ref-earn-label">You get</div></div>
+            <div class="ref-earn-div"></div>
+            <div class="ref-earn-item"><div class="ref-earn-val">₹50</div><div class="ref-earn-label">Friend gets</div></div>
+            <div class="ref-earn-div"></div>
+            <div class="ref-earn-item"><div class="ref-earn-val">3</div><div class="ref-earn-label">Referrals</div></div>
+          </div>
+        </div>
+        <div class="ref-code-box">
+          <div class="ref-code-label">Your Referral Code</div>
+          <div class="ref-code-row">
+            <div class="ref-code">SURYA50</div>
+            <button class="ref-copy">Copy</button>
+          </div>
+        </div>
+        <div class="ref-share-row">
+          <button class="share-btn share-whatsapp">📱 WhatsApp</button>
+          <button class="share-btn share-insta">📸 Instagram</button>
+          <button class="share-btn share-more">⋯ More</button>
+        </div>
+        <div class="ref-how-card">
+          <div style="font-size:13px;font-weight:800;color:var(--nb);margin-bottom:12px;">How it works</div>
+          <div class="how-step">
+            <div class="how-num">1</div>
+            <div class="how-text">Share your code <strong>SURYA50</strong> with friends</div>
+          </div>
+          <div class="how-step">
+            <div class="how-num">2</div>
+            <div class="how-text">Friend signs up and places their <strong>first order</strong></div>
+          </div>
+          <div class="how-step">
+            <div class="how-num">3</div>
+            <div class="how-text">Both get <strong>₹50 Zappy Wallet credit</strong> instantly!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== HELP ======== -->
+  <div class="pg" id="pg-help">
+
+    <div class="sw">
+      <div class="slabel">30 · Help & Support</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="help-hero">
+          <div class="back" style="background:rgba(255,255,255,.2);color:white;margin-bottom:10px;">←</div>
+          <div class="help-hero-title">Hi Surya, how can we help? 👋</div>
+          <div class="help-search"><span>🔍</span><span class="help-search-text">Search for help topics…</span></div>
+        </div>
+        <div class="chat-support-btn">
+          <div class="chat-support-ic">💬</div>
+          <div class="chat-support-text">
+            <div class="chat-support-title">Chat with us — We reply in seconds!</div>
+            <div class="chat-support-sub">🟢 Support team online · Avg response: &lt;1 min</div>
+          </div>
+          <span style="color:var(--g);font-size:18px;">›</span>
+        </div>
+        <div class="help-cat-grid">
+          <div class="help-cat"><div class="help-cat-ic">📦</div><div class="help-cat-name">My Orders</div><div class="help-cat-count">8 topics</div></div>
+          <div class="help-cat"><div class="help-cat-ic">💳</div><div class="help-cat-name">Payments</div><div class="help-cat-count">6 topics</div></div>
+          <div class="help-cat"><div class="help-cat-ic">🛵</div><div class="help-cat-name">Delivery</div><div class="help-cat-count">5 topics</div></div>
+          <div class="help-cat"><div class="help-cat-ic">🔁</div><div class="help-cat-name">Returns</div><div class="help-cat-count">4 topics</div></div>
+        </div>
+        <div style="font-size:13px;font-weight:800;color:var(--mg);padding:4px 16px 8px;text-transform:uppercase;letter-spacing:.06em;">Frequently Asked</div>
+        <div style="background:white;margin:0 12px;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);">
+          <div class="faq-item">
+            <div class="faq-q">Where is my order? <span>›</span></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">My order was wrong / damaged <span>›</span></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">How do I cancel my order? <span>›</span></div>
+            <div class="faq-a">You can cancel your order within 60 seconds of placing it. After that, our team has already started packing. Go to Orders → Select Order → Cancel.</div>
+          </div>
+          <div class="faq-item" style="border-bottom:none;">
+            <div class="faq-q">How do I get a refund? <span>›</span></div>
+          </div>
+        </div>
+        <div style="height:16px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== SETTINGS ======== -->
+  <div class="pg" id="pg-settings">
+
+    <div class="sw">
+      <div class="slabel">31 · App Settings</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">Settings</div>
+        </div>
+        <div style="padding:10px 0;">
+          <div class="settings-section">
+            <div class="settings-section-title">Notifications</div>
+            <div class="setting-row">
+              <div class="setting-ic" style="background:#DCFCE7;">🔔</div>
+              <div style="flex:1;"><div class="setting-label">Order Updates</div><div class="setting-sub">Delivery status, confirmations</div></div>
+              <div class="toggle"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-ic" style="background:#FEF9C3;">⚡</div>
+              <div style="flex:1;"><div class="setting-label">Deals & Offers</div><div class="setting-sub">Flash deals, coupons</div></div>
+              <div class="toggle"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-ic" style="background:#EFF6FF;">📅</div>
+              <div style="flex:1;"><div class="setting-label">Subscription Reminders</div><div class="setting-sub">Daily delivery alerts</div></div>
+              <div class="toggle off"></div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">Preferences</div>
+            <div class="setting-row">
+              <div class="setting-ic" style="background:#F1F5F9;">🌐</div>
+              <div style="flex:1;"><div class="setting-label">Language</div></div>
+              <div class="setting-val">English ›</div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-ic" style="background:#F1F5F9;">🌙</div>
+              <div style="flex:1;"><div class="setting-label">Dark Mode</div></div>
+              <div class="toggle off"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-ic" style="background:#F1F5F9;">📍</div>
+              <div style="flex:1;"><div class="setting-label">Location Access</div></div>
+              <div class="toggle"></div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">Privacy & Security</div>
+            <div class="setting-row">
+              <div class="setting-ic" style="background:#F0FDF4;">🔒</div>
+              <div class="setting-label">Change PIN</div>
+              <div class="setting-val">›</div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-ic" style="background:#EFF6FF;">🔐</div>
+              <div style="flex:1;"><div class="setting-label">Biometric Login</div></div>
+              <div class="toggle"></div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">About</div>
+            <div class="setting-row">
+              <div class="setting-ic" style="background:#F8FAFC;">📄</div>
+              <div class="setting-label">Privacy Policy</div>
+              <div class="setting-val">›</div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-ic" style="background:#F8FAFC;">📋</div>
+              <div class="setting-label">Terms of Service</div>
+              <div class="setting-val">›</div>
+            </div>
+            <div class="setting-row" style="border-bottom:none;">
+              <div class="setting-ic" style="background:#F8FAFC;">ℹ️</div>
+              <div class="setting-label">App Version</div>
+              <div class="setting-val">v1.0.0</div>
+            </div>
+          </div>
+          <div style="margin:8px 12px;">
+            <button style="width:100%;background:#FEE2E2;color:#991B1B;border:none;padding:14px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:var(--fb);">🚪 Log Out</button>
+          </div>
+          <div style="margin:6px 12px 16px;">
+            <button style="width:100%;background:white;color:#991B1B;border:1.5px solid #FCA5A5;padding:14px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--fb);">⚠️ Delete Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sw">
+      <div class="slabel">32 · Language Settings</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">Select Language</div>
+        </div>
+        <div style="background:white;margin:10px 12px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);">
+          <div class="lang-item">
+            <div class="lang-flag">🇬🇧</div>
+            <div style="flex:1;"><div class="lang-name">English</div></div>
+            <div class="lang-sel on"></div>
+          </div>
+          <div class="lang-item">
+            <div class="lang-flag">🇮🇳</div>
+            <div style="flex:1;"><div class="lang-name">Hindi</div><div class="lang-native">हिंदी</div></div>
+            <div class="lang-sel"></div>
+          </div>
+          <div class="lang-item">
+            <div class="lang-flag">🇮🇳</div>
+            <div style="flex:1;"><div class="lang-name">Tamil</div><div class="lang-native">தமிழ்</div></div>
+            <div class="lang-sel"></div>
+          </div>
+          <div class="lang-item">
+            <div class="lang-flag">🇮🇳</div>
+            <div style="flex:1;"><div class="lang-name">Telugu</div><div class="lang-native">తెలుగు</div></div>
+            <div class="lang-sel"></div>
+          </div>
+          <div class="lang-item">
+            <div class="lang-flag">🇮🇳</div>
+            <div style="flex:1;"><div class="lang-name">Kannada</div><div class="lang-native">ಕನ್ನಡ</div></div>
+            <div class="lang-sel"></div>
+          </div>
+          <div class="lang-item" style="border-bottom:none;">
+            <div class="lang-flag">🇮🇳</div>
+            <div style="flex:1;"><div class="lang-name">Malayalam</div><div class="lang-native">മലയാളം</div></div>
+            <div class="lang-sel"></div>
+          </div>
+        </div>
+        <div style="padding:8px 16px;">
+          <button class="btn-green">Save Language →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== RATE ORDER ======== -->
+  <div class="pg" id="pg-rate">
+
+    <div class="sw">
+      <div class="slabel">Already shown in Reviews tab above ✓</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><div class="sb-r"><span>5G</span><span>📶</span><span>🔋</span></div></div>
+        <div class="hdr">
+          <div class="back">←</div>
+          <div class="hdr-title">No Orders Yet</div>
+        </div>
+        <div class="empty-state">
+          <div class="empty-emoji">📦</div>
+          <div class="empty-title">No orders yet!</div>
+          <div class="empty-desc">Your order history will appear here. Place your first order and get groceries in 10 minutes!</div>
+          <button class="empty-cta">Shop Now →</button>
+        </div>
+        <div class="bnav">
+          <div class="bi"><div class="bi-ic">🏠</div>Home</div>
+          <div class="bi"><div class="bi-ic">🔍</div>Search</div>
+          <div class="bi"><div class="bi-ic">🛒</div>Cart</div>
+          <div class="bi on"><div class="bi-ic">📦</div>Orders</div>
+          <div class="bi"><div class="bi-ic">👤</div>Profile</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /studio -->
+
+<script>
+function show(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  event.target.classList.add('on');
+}
+</script>
+</body>
+</html>

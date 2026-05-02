@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zappy — UI Design Kit</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #16A34A;
+  --green-light: #DCFCE7;
+  --green-dark: #15803D;
+  --lime: #84CC16;
+  --orange: #F97316;
+  --yellow: #FBBF24;
+  --near-black: #1A1A2E;
+  --soft-white: #F8FAFC;
+  --mid-gray: #6B7280;
+  --border: #E5E7EB;
+  --card-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --font-head: 'Barlow', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: var(--font-body); background: #EAEEF2; min-height: 100vh; }
+
+/* ── LAYOUT ── */
+.studio {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.studio-header {
+  text-align: center;
+  margin-bottom: 40px;
+  padding: 32px 0 20px;
+}
+.studio-header h1 {
+  font-family: var(--font-head);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--near-black);
+  letter-spacing: -0.5px;
+}
+.studio-header h1 span { color: var(--green); }
+.studio-header p { color: var(--mid-gray); font-size: 15px; margin-top: 6px; }
+
+.screen-label {
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mid-gray);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.screen-label::after { content:''; flex:1; height:1px; background: var(--border); }
+
+/* NAV TABS */
+.screen-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+  justify-content: center;
+}
+.tab {
+  padding: 8px 18px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 2px solid transparent;
+  background: white;
+  color: var(--mid-gray);
+  transition: all 0.18s;
+  font-family: var(--font-body);
+}
+.tab:hover { border-color: var(--green); color: var(--green); }
+.tab.active { background: var(--green); color: white; border-color: var(--green); }
+
+/* ── SCREENS GRID ── */
+.screens-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 28px;
+}
+
+.screen-wrap {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+.screen-wrap.visible { display: flex; }
+
+/* PHONE FRAME */
+.phone {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 40px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 0 0 8px #1A1A2E, 0 0 0 10px #2D2D3E;
+  overflow: hidden;
+  position: relative;
+  min-height: 780px;
+}
+
+/* Status bar */
+.status-bar {
+  height: 44px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--near-black);
+}
+.status-right { display: flex; gap: 4px; align-items: center; }
+.battery { width: 22px; height: 11px; border: 1.5px solid var(--near-black); border-radius: 3px; position:relative; }
+.battery::before { content:''; position:absolute; right:-5px; top:2px; width:3px; height:6px; background:var(--near-black); border-radius:0 2px 2px 0; }
+.battery::after { content:''; position:absolute; left:2px; top:2px; width:14px; height:6px; background:var(--near-black); border-radius:1px; }
+
+/* Notch */
+.notch { width: 120px; height: 30px; background: #1A1A2E; border-radius: 0 0 18px 18px; margin: 0 auto; }
+
+/* ── SCREEN CONTENT ── */
+.screen-body { padding: 0; overflow: hidden; }
+
+/* ============ SPLASH / ONBOARDING ============ */
+.splash {
+  min-height: 680px;
+  background: linear-gradient(160deg, #0f5c2e 0%, #16A34A 50%, #84CC16 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.splash::before {
+  content: '';
+  position: absolute;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+  top: -60px; right: -60px;
+}
+.splash::after {
+  content: '';
+  position: absolute;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  bottom: 40px; left: -50px;
+}
+.splash-logo {
+  font-family: var(--font-head);
+  font-size: 52px;
+  font-weight: 900;
+  color: white;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+  position: relative; z-index: 1;
+}
+.splash-logo span { color: #FBBF24; }
+.splash-tag { color: rgba(255,255,255,0.85); font-size: 15px; font-weight: 600; margin-bottom: 48px; position:relative;z-index:1; }
+.splash-illus {
+  width: 180px; height: 180px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 80px;
+  margin-bottom: 48px;
+  position: relative; z-index: 1;
+  backdrop-filter: blur(10px);
+}
+.splash-cta {
+  width: 100%;
+  background: white;
+  color: var(--green-dark);
+  border: none;
+  padding: 16px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: var(--font-body);
+  cursor: pointer;
+  position: relative; z-index: 1;
+  margin-bottom: 12px;
+}
+.splash-login {
+  color: rgba(255,255,255,0.85);
+  font-size: 14px;
+  font-weight: 600;
+  position: relative; z-index: 1;
+}
+.splash-login span { color: #FBBF24; text-decoration: underline; cursor:pointer; }
+
+/* ============ LOGIN / AUTH ============ */
+.auth-screen {
+  min-height: 680px;
+  background: white;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.auth-hero {
+  background: linear-gradient(135deg, #0f5c2e, #16A34A);
+  padding: 40px 28px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.auth-hero::before {
+  content:'';
+  position:absolute; bottom:-30px; left:0; right:0; height:60px;
+  background:white;
+  border-radius: 30px 30px 0 0;
+}
+.auth-hero-logo { font-family:var(--font-head); font-size:32px; font-weight:900; color:white; }
+.auth-hero-logo span { color: #FBBF24; }
+.auth-hero-sub { color:rgba(255,255,255,0.8); font-size:13px; margin-top:4px; }
+.auth-body { padding: 8px 24px 24px; flex: 1; }
+.auth-title { font-family:var(--font-head); font-size:22px; font-weight:800; color:var(--near-black); margin-bottom: 4px; }
+.auth-sub { color: var(--mid-gray); font-size: 13px; margin-bottom: 24px; }
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 12px; font-weight: 700; color: var(--mid-gray); margin-bottom: 6px; display:block; letter-spacing:0.04em; text-transform:uppercase; }
+.form-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 15px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--near-black);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus { border-color: var(--green); }
+.form-input.active { border-color: var(--green); }
+.phone-input-wrap { display:flex; gap:8px; align-items:stretch; }
+.country-code {
+  padding: 14px 12px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--near-black);
+  white-space: nowrap;
+}
+.btn-primary {
+  width: 100%;
+  background: var(--green);
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: var(--font-body);
+  cursor: pointer;
+  margin-top: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0; bottom:0;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+}
+.divider { display:flex; align-items:center; gap:12px; color:var(--mid-gray); font-size:13px; margin:16px 0; }
+.divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.btn-google {
+  width:100%; padding:14px; border:2px solid var(--border); border-radius:14px;
+  font-size:14px; font-weight:700; font-family:var(--font-body);
+  background:white; color:var(--near-black); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.g-icon { width:18px; height:18px; background:linear-gradient(135deg,#4285f4,#ea4335,#fbbc04,#34a853); border-radius:50%; }
+.forgot-link { text-align:right; margin-bottom:16px; }
+.forgot-link a { color:var(--green); font-size:13px; font-weight:700; text-decoration:none; }
+.auth-footer { text-align:center; padding:16px 0; color:var(--mid-gray); font-size:13px; }
+.auth-footer a { color:var(--green); font-weight:700; text-decoration:none; }
+
+/* OTP */
+.otp-inputs { display:flex; gap:10px; justify-content:center; margin:24px 0; }
+.otp-box {
+  width:52px; height:58px; border:2px solid var(--border); border-radius:12px;
+  font-size:22px; font-weight:800; text-align:center; color:var(--near-black);
+  display:flex; align-items:center; justify-content:center;
+}
+.otp-box.filled { border-color:var(--green); background:var(--green-light); color:var(--green-dark); }
+.otp-box.active { border-color:var(--green); }
+.resend-otp { text-align:center; color:var(--mid-gray); font-size:13px; margin-bottom:16px; }
+.resend-otp span { color:var(--orange); font-weight:700; cursor:pointer; }
+
+/* ============ HOME PAGE ============ */
+.home-screen { background: #F8FAFC; min-height: 680px; }
+
+.home-nav {
+  background: white;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  position: sticky; top:0; z-index:10;
+}
+.location-btn {
+  display:flex; align-items:center; gap:4px;
+  flex: 1;
+}
+.loc-pin { font-size:16px; }
+.loc-text { display:flex; flex-direction:column; }
+.loc-deliver { font-size:10px; font-weight:700; color:var(--mid-gray); text-transform:uppercase; letter-spacing:0.05em; }
+.loc-area { font-size:14px; font-weight:800; color:var(--near-black); display:flex; align-items:center; gap:2px; }
+.loc-arrow { font-size:10px; color:var(--orange); }
+.search-bar {
+  flex:2;
+  background:#F1F5F9;
+  border-radius:10px;
+  padding:9px 12px;
+  font-size:13px;
+  color:var(--mid-gray);
+  font-weight:600;
+  display:flex; align-items:center; gap:6px;
+}
+.nav-cart {
+  width:38px; height:38px;
+  background:var(--green);
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+}
+.cart-badge {
+  position:absolute; top:-5px; right:-5px;
+  width:16px; height:16px;
+  background:var(--orange);
+  border-radius:50%;
+  font-size:9px; font-weight:800; color:white;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* ETA Banner */
+.eta-banner {
+  background:linear-gradient(90deg, var(--green-dark), var(--green));
+  color:white;
+  padding:10px 16px;
+  display:flex; align-items:center; gap:8px;
+  font-size:13px; font-weight:700;
+}
+.eta-dot { width:8px; height:8px; background:#FBBF24; border-radius:50%; animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+
+/* Hero Banner */
+.hero-banner {
+  margin:12px;
+  background:linear-gradient(120deg, #0f5c2e 0%, #16A34A 60%, #84CC16 100%);
+  border-radius:16px;
+  padding:20px;
+  display:flex; align-items:center; justify-content:space-between;
+  overflow:hidden; position:relative;
+}
+.hero-banner::after {
+  content:'';
+  position:absolute; right:60px; top:-20px;
+  width:100px; height:100px;
+  background:rgba(255,255,255,0.08);
+  border-radius:50%;
+}
+.hero-text h2 { color:white; font-family:var(--font-head); font-size:20px; font-weight:900; line-height:1.2; }
+.hero-text p { color:rgba(255,255,255,0.8); font-size:11px; margin-top:4px; font-weight:600; }
+.hero-btn {
+  background:white; color:var(--green-dark);
+  border:none; padding:8px 14px; border-radius:10px;
+  font-size:12px; font-weight:800; margin-top:10px;
+  display:inline-block; cursor:pointer;
+}
+.hero-emoji { font-size:64px; position:relative; z-index:1; }
+
+/* Section Title */
+.section-title {
+  font-family:var(--font-head);
+  font-size:17px; font-weight:800;
+  color:var(--near-black);
+  padding:14px 16px 8px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.see-all { color:var(--green); font-size:13px; font-weight:700; }
+
+/* Categories Grid */
+.cat-grid {
+  display:grid;
+  grid-template-columns: repeat(4,1fr);
+  gap:8px;
+  padding:0 12px 4px;
+}
+.cat-card {
+  background:white;
+  border-radius:14px;
+  padding:10px 6px;
+  text-align:center;
+  box-shadow: var(--card-shadow);
+  cursor:pointer;
+  transition: transform 0.15s;
+}
+.cat-card:active { transform: scale(0.96); }
+.cat-emoji { font-size:28px; display:block; margin-bottom:4px; }
+.cat-name { font-size:10px; font-weight:700; color:var(--near-black); }
+.cat-count { font-size:9px; color:var(--mid-gray); margin-top:1px; }
+
+/* Product Scroll */
+.product-scroll {
+  display:flex; gap:10px; padding:0 12px 4px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.product-scroll::-webkit-scrollbar { display:none; }
+
+/* Product Card */
+.prod-card {
+  min-width:148px; max-width:148px;
+  background:white;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow: var(--card-shadow);
+  position:relative;
+  flex-shrink:0;
+}
+.prod-img {
+  width:100%; height:110px;
+  background:linear-gradient(135deg,#f0f9f0,#DCFCE7);
+  display:flex; align-items:center; justify-content:center;
+  font-size:48px;
+  position:relative;
+}
+.disc-badge {
+  position:absolute; top:8px; left:8px;
+  background:var(--green);
+  color:white; font-size:9px; font-weight:800;
+  padding:2px 6px; border-radius:6px;
+}
+.prod-info { padding:8px; }
+.prod-name { font-size:12px; font-weight:700; color:var(--near-black); margin-bottom:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.prod-qty { font-size:10px; color:var(--mid-gray); margin-bottom:6px; }
+.prod-price-row { display:flex; align-items:center; justify-content:space-between; }
+.prod-price { font-size:14px; font-weight:800; color:var(--near-black); }
+.prod-mrp { font-size:10px; color:var(--mid-gray); text-decoration:line-through; margin-left:3px; }
+.add-btn {
+  width:26px; height:26px;
+  background:var(--green);
+  color:white; border:none; border-radius:8px;
+  font-size:16px; font-weight:900;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+}
+.qty-stepper {
+  display:flex; align-items:center; gap:6px;
+  background:var(--green-light);
+  border-radius:8px; padding:2px 6px;
+}
+.qty-btn { background:none; border:none; color:var(--green-dark); font-size:16px; font-weight:900; cursor:pointer; }
+.qty-num { font-size:13px; font-weight:800; color:var(--green-dark); }
+
+/* Flash deals */
+.flash-card {
+  min-width:140px; max-width:140px;
+  background:white;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow: var(--card-shadow);
+  flex-shrink:0;
+  border:2px solid #FEF9C3;
+}
+.flash-timer {
+  background:var(--yellow);
+  color:var(--near-black);
+  font-size:10px; font-weight:800;
+  padding:3px 8px;
+  display:flex; align-items:center; gap:4px;
+}
+.timer-badge { background:var(--near-black); color:var(--yellow); padding:1px 5px; border-radius:4px; font-size:10px; font-family:monospace; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position:sticky; bottom:0;
+  background:white;
+  border-top:1px solid var(--border);
+  display:flex;
+  padding:6px 0 18px;
+}
+.bnav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+  font-size:9px; font-weight:700; color:var(--mid-gray);
+  cursor:pointer; padding:4px 0;
+}
+.bnav-item.active { color:var(--green); }
+.bnav-icon { font-size:20px; }
+
+/* ============ PRODUCT LISTING ============ */
+.plp-screen { background:#F8FAFC; min-height:680px; }
+.plp-header {
+  background:white; padding:12px 16px;
+  display:flex; align-items:center; gap:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  position:sticky; top:0; z-index:10;
+}
+.back-btn {
+  width:36px; height:36px;
+  background:#F1F5F9;
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; cursor:pointer;
+}
+.plp-title { font-family:var(--font-head); font-size:16px; font-weight:800; flex:1; }
+.filter-btn {
+  display:flex; align-items:center; gap:4px;
+  background:#F1F5F9; padding:7px 12px; border-radius:10px;
+  font-size:12px; font-weight:700; color:var(--near-black); cursor:pointer;
+}
+
+.sort-chips { display:flex; gap:6px; padding:10px 12px; overflow-x:auto; scrollbar-width:none; }
+.sort-chips::-webkit-scrollbar { display:none; }
+.sort-chip {
+  padding:6px 12px; border-radius:20px;
+  font-size:11px; font-weight:700; white-space:nowrap; cursor:pointer;
+  border:1.5px solid var(--border); color:var(--mid-gray); background:white;
+}
+.sort-chip.active { background:var(--green); color:white; border-color:var(--green); }
+
+.cat-chips { display:flex; gap:6px; padding:0 12px 10px; overflow-x:auto; scrollbar-width:none; }
+.cat-chip {
+  display:flex; align-items:center; gap:4px;
+  padding:5px 10px; border-radius:20px;
+  font-size:11px; font-weight:700; cursor:pointer;
+  border:1.5px solid var(--border); background:white; color:var(--near-black);
+  white-space:nowrap;
+}
+.cat-chip.active { background:var(--green-light); border-color:var(--green); color:var(--green-dark); }
+
+.plp-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  padding:4px 12px 16px;
+}
+.plp-prod {
+  background:white; border-radius:16px; overflow:hidden;
+  box-shadow:var(--card-shadow);
+}
+.plp-prod-img {
+  width:100%; height:120px;
+  background:linear-gradient(135deg,#f0f9f0,#DCFCE7);
+  display:flex; align-items:center; justify-content:center;
+  font-size:52px; position:relative;
+}
+.plp-prod-info { padding:10px; }
+.bestseller-badge {
+  display:inline-block; background:#FEF9C3; color:#92400E;
+  font-size:9px; font-weight:800; padding:2px 6px; border-radius:4px; margin-bottom:4px;
+}
+.low-stock-badge {
+  display:inline-block; background:#FEE2E2; color:#991B1B;
+  font-size:9px; font-weight:800; padding:2px 6px; border-radius:4px; margin-bottom:4px;
+}
+
+/* ============ PRODUCT DETAIL ============ */
+.pdp-screen { background:white; min-height:680px; }
+.pdp-gallery {
+  background:linear-gradient(135deg,#F0FDF4,#DCFCE7);
+  padding:20px; text-align:center; position:relative;
+}
+.pdp-emoji { font-size:100px; }
+.gallery-dots { display:flex; gap:4px; justify-content:center; margin-top:12px; }
+.gdot { width:6px; height:6px; border-radius:50%; background:var(--border); }
+.gdot.active { background:var(--green); width:20px; border-radius:3px; }
+.pdp-wishlist {
+  position:absolute; top:12px; right:12px;
+  width:36px; height:36px; background:white;
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:18px; box-shadow:0 2px 8px rgba(0,0,0,0.12); cursor:pointer;
+}
+.pdp-body { padding:16px; }
+.pdp-brand { font-size:11px; font-weight:700; color:var(--mid-gray); text-transform:uppercase; letter-spacing:0.06em; }
+.pdp-name { font-family:var(--font-head); font-size:20px; font-weight:800; color:var(--near-black); margin:4px 0; }
+.pdp-size-row { display:flex; gap:6px; margin:8px 0; }
+.size-chip { padding:4px 10px; border-radius:8px; border:1.5px solid var(--border); font-size:12px; font-weight:700; cursor:pointer; }
+.size-chip.active { border-color:var(--green); background:var(--green-light); color:var(--green-dark); }
+.pdp-eta {
+  display:flex; align-items:center; gap:6px;
+  background:#F0FDF4; padding:8px 12px; border-radius:10px; margin:10px 0;
+}
+.eta-green { width:8px; height:8px; background:var(--green); border-radius:50%; animation:pulse 1.5s infinite; }
+.pdp-eta-text { font-size:13px; font-weight:700; color:var(--green-dark); }
+.pdp-price-row { display:flex; align-items:baseline; gap:8px; margin:10px 0; }
+.pdp-price { font-family:var(--font-head); font-size:26px; font-weight:900; color:var(--near-black); }
+.pdp-mrp { font-size:14px; color:var(--mid-gray); text-decoration:line-through; }
+.pdp-disc { font-size:13px; font-weight:800; color:var(--green); }
+.pdp-qty-row { display:flex; align-items:center; justify-content:space-between; background:#F8FAFC; border-radius:12px; padding:10px 14px; margin:10px 0; }
+.pdp-qty-label { font-size:13px; font-weight:700; color:var(--near-black); }
+.pdp-stepper { display:flex; align-items:center; gap:10px; }
+.stepper-btn {
+  width:32px; height:32px;
+  background:var(--green); color:white;
+  border:none; border-radius:8px;
+  font-size:18px; font-weight:900; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+.stepper-val { font-size:16px; font-weight:800; color:var(--near-black); min-width:24px; text-align:center; }
+.pdp-add-btn {
+  width:100%; background:var(--orange); color:white;
+  border:none; padding:16px; border-radius:14px;
+  font-size:16px; font-weight:800; cursor:pointer;
+  font-family:var(--font-body);
+}
+.expand-section {
+  border-top:1px solid var(--border); padding:12px 0;
+  display:flex; align-items:center; justify-content:space-between; cursor:pointer;
+}
+.expand-title { font-size:14px; font-weight:700; color:var(--near-black); }
+
+/* ============ CART ============ */
+.cart-screen { background:#F8FAFC; min-height:680px; }
+.cart-header {
+  background:white; padding:14px 16px;
+  display:flex; align-items:center; gap:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.cart-title { font-family:var(--font-head); font-size:18px; font-weight:800; flex:1; }
+.cart-count { background:var(--green-light); color:var(--green-dark); font-size:11px; font-weight:800; padding:2px 8px; border-radius:20px; }
+
+.free-del-banner {
+  margin:10px 12px; background:linear-gradient(90deg,#0f5c2e,#16A34A);
+  border-radius:12px; padding:10px 14px;
+  display:flex; align-items:center; gap:8px;
+}
+.free-del-text { color:white; font-size:12px; font-weight:700; flex:1; }
+.free-del-progress { width:100%; height:4px; background:rgba(255,255,255,0.3); border-radius:2px; margin-top:6px; }
+.free-del-fill { width:65%; height:100%; background:white; border-radius:2px; }
+
+.cart-section { margin:8px 12px; background:white; border-radius:16px; overflow:hidden; box-shadow:var(--card-shadow); }
+.cart-section-title { font-size:13px; font-weight:700; color:var(--mid-gray); padding:10px 14px 4px; text-transform:uppercase; letter-spacing:0.05em; }
+.cart-item {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 14px; border-bottom:1px solid var(--border);
+}
+.cart-item:last-child { border-bottom:none; }
+.cart-item-img { width:52px; height:52px; background:var(--green-light); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; }
+.cart-item-info { flex:1; }
+.cart-item-name { font-size:13px; font-weight:700; color:var(--near-black); }
+.cart-item-qty-label { font-size:11px; color:var(--mid-gray); }
+.cart-item-stepper { display:flex; align-items:center; gap:6px; }
+.cs-btn { width:26px; height:26px; border:1.5px solid var(--green); border-radius:7px; background:white; color:var(--green); font-size:14px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.cs-val { font-size:13px; font-weight:800; }
+.cart-item-price { font-size:14px; font-weight:800; color:var(--near-black); }
+
+/* Coupon */
+.coupon-row {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 14px;
+}
+.coupon-icon { font-size:18px; }
+.coupon-text { flex:1; font-size:13px; font-weight:700; color:var(--near-black); }
+.coupon-apply { color:var(--green); font-size:13px; font-weight:800; }
+
+/* Bill */
+.bill-row { display:flex; justify-content:space-between; padding:6px 14px; font-size:13px; font-weight:600; color:var(--near-black); }
+.bill-row.total { border-top:1.5px dashed var(--border); margin-top:4px; padding-top:10px; font-size:15px; font-weight:800; }
+.bill-row .green { color:var(--green); }
+.bill-row .strike { text-decoration:line-through; color:var(--mid-gray); }
+.savings-chip { background:var(--green-light); color:var(--green-dark); font-size:12px; font-weight:800; padding:6px 14px; margin:8px 14px; border-radius:8px; text-align:center; }
+
+/* Cart CTA */
+.cart-cta {
+  position:sticky; bottom:0; background:white;
+  padding:12px 16px 20px;
+  box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+}
+.proceed-btn {
+  width:100%; background:var(--green); color:white;
+  border:none; padding:16px; border-radius:14px;
+  font-size:16px; font-weight:800; cursor:pointer;
+  display:flex; align-items:center; justify-content:space-between;
+  font-family:var(--font-body);
+}
+
+/* ============ CHECKOUT ============ */
+.checkout-screen { background:#F8FAFC; min-height:680px; }
+.checkout-step {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 16px;
+  background:white; margin-bottom:8px;
+}
+.step-num { width:24px; height:24px; background:var(--green); color:white; border-radius:50%; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.step-label { font-size:13px; font-weight:700; color:var(--near-black); flex:1; }
+.step-edit { color:var(--green); font-size:12px; font-weight:700; cursor:pointer; }
+
+.address-card {
+  margin:8px 12px; background:white; border-radius:14px;
+  padding:12px 14px; border:2px solid var(--green);
+  box-shadow:0 0 0 4px rgba(22,163,74,0.1);
+}
+.addr-type { font-size:10px; font-weight:800; color:white; background:var(--green); padding:2px 8px; border-radius:4px; display:inline-block; margin-bottom:6px; }
+.addr-name { font-size:14px; font-weight:800; color:var(--near-black); }
+.addr-detail { font-size:12px; color:var(--mid-gray); margin-top:2px; }
+
+.slot-row { display:flex; gap:8px; padding:8px 12px; }
+.slot-card {
+  flex:1; border:2px solid var(--border); border-radius:12px; padding:10px; text-align:center; cursor:pointer;
+}
+.slot-card.active { border-color:var(--green); background:var(--green-light); }
+.slot-time { font-size:14px; font-weight:800; color:var(--near-black); }
+.slot-label { font-size:10px; color:var(--mid-gray); font-weight:600; }
+.slot-price { font-size:11px; font-weight:700; color:var(--green); }
+
+.payment-section { margin:0 12px 10px; background:white; border-radius:14px; overflow:hidden; }
+.pay-option {
+  display:flex; align-items:center; gap:10px;
+  padding:12px 14px; border-bottom:1px solid var(--border); cursor:pointer;
+}
+.pay-option:last-child { border-bottom:none; }
+.pay-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.pay-label { flex:1; font-size:13px; font-weight:700; color:var(--near-black); }
+.radio-outer { width:18px; height:18px; border:2px solid var(--border); border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.radio-inner { width:10px; height:10px; background:var(--green); border-radius:50%; }
+
+.place-order-btn {
+  width:calc(100% - 24px); margin:0 12px 20px;
+  background:var(--orange); color:white;
+  border:none; padding:18px; border-radius:14px;
+  font-size:17px; font-weight:800; cursor:pointer;
+  font-family:var(--font-body);
+}
+
+/* ============ ORDER TRACKING ============ */
+.track-screen { background:#F8FAFC; min-height:680px; }
+.track-hero {
+  background:linear-gradient(135deg,#0f5c2e,#16A34A);
+  padding:20px 16px;
+}
+.track-order-id { color:rgba(255,255,255,0.7); font-size:11px; font-weight:700; }
+.track-headline { color:white; font-family:var(--font-head); font-size:20px; font-weight:900; margin-top:4px; }
+.track-eta-chip {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(255,255,255,0.2); backdrop-filter:blur(10px);
+  padding:6px 14px; border-radius:20px; margin-top:10px;
+}
+.track-eta-text { color:white; font-size:13px; font-weight:800; }
+
+/* Progress Steps */
+.progress-steps { background:white; margin:10px 12px; border-radius:16px; padding:16px; box-shadow:var(--card-shadow); }
+.step-line { display:flex; gap:10px; margin-bottom:12px; position:relative; }
+.step-line:last-child { margin-bottom:0; }
+.step-indicator { display:flex; flex-direction:column; align-items:center; }
+.step-dot {
+  width:28px; height:28px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800; flex-shrink:0;
+}
+.step-dot.done { background:var(--green); color:white; }
+.step-dot.active { background:var(--orange); color:white; }
+.step-dot.pending { background:var(--border); color:var(--mid-gray); }
+.step-connector { width:2px; height:20px; margin:2px 0; background:var(--border); }
+.step-connector.done { background:var(--green); }
+.step-info { padding-top:4px; }
+.step-name { font-size:13px; font-weight:800; color:var(--near-black); }
+.step-time { font-size:11px; color:var(--mid-gray); margin-top:1px; }
+
+/* Rider Card */
+.rider-card {
+  margin:8px 12px; background:white; border-radius:16px;
+  padding:14px; display:flex; align-items:center; gap:12px;
+  box-shadow:var(--card-shadow);
+}
+.rider-avatar { width:52px; height:52px; border-radius:50%; background:var(--green-light); display:flex; align-items:center; justify-content:center; font-size:26px; border:3px solid var(--green); }
+.rider-info { flex:1; }
+.rider-name { font-size:15px; font-weight:800; color:var(--near-black); }
+.rider-role { font-size:11px; color:var(--mid-gray); }
+.rider-rating { font-size:11px; font-weight:700; color:var(--yellow); margin-top:2px; }
+.rider-call { width:40px; height:40px; background:var(--green); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.track-map {
+  margin:8px 12px; background:linear-gradient(135deg,#e0f2fe,#bae6fd);
+  border-radius:16px; height:120px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; color:#0369a1; font-weight:700;
+  position:relative; overflow:hidden;
+}
+.map-pin { font-size:32px; }
+
+/* ============ ACCOUNT ============ */
+.account-screen { background:#F8FAFC; min-height:680px; }
+.account-header {
+  background:linear-gradient(135deg,#0f5c2e,#16A34A);
+  padding:24px 16px 32px; position:relative;
+}
+.account-header::after {
+  content:'';position:absolute;bottom:-20px;left:0;right:0;
+  height:40px;background:#F8FAFC;border-radius:20px 20px 0 0;
+}
+.acct-avatar { width:68px; height:68px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:32px; border:3px solid rgba(255,255,255,0.5); margin-bottom:10px; }
+.acct-name { color:white; font-family:var(--font-head); font-size:20px; font-weight:900; }
+.acct-phone { color:rgba(255,255,255,0.75); font-size:13px; }
+.acct-stats { display:flex; gap:1px; margin-top:14px; }
+.acct-stat { flex:1; background:rgba(255,255,255,0.15); padding:8px; text-align:center; }
+.acct-stat:first-child { border-radius:10px 0 0 10px; }
+.acct-stat:last-child { border-radius:0 10px 10px 0; }
+.stat-val { color:white; font-size:18px; font-weight:900; }
+.stat-key { color:rgba(255,255,255,0.7); font-size:10px; font-weight:700; }
+
+.menu-section { margin:28px 12px 10px; background:white; border-radius:16px; overflow:hidden; box-shadow:var(--card-shadow); }
+.menu-item {
+  display:flex; align-items:center; gap:10px;
+  padding:13px 14px; border-bottom:1px solid var(--border);
+  cursor:pointer;
+}
+.menu-item:last-child { border-bottom:none; }
+.menu-icon { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.menu-label { flex:1; font-size:14px; font-weight:700; color:var(--near-black); }
+.menu-sub { font-size:11px; color:var(--mid-gray); }
+.menu-arrow { color:var(--mid-gray); font-size:14px; }
+
+/* ============ FORGOT PASSWORD ============ */
+.forgot-screen { background:white; min-height:680px; }
+.forgot-illus { padding:40px 28px 24px; text-align:center; }
+.forgot-emoji { font-size:80px; margin-bottom:16px; }
+.forgot-title { font-family:var(--font-head); font-size:24px; font-weight:900; color:var(--near-black); }
+.forgot-desc { font-size:14px; color:var(--mid-gray); margin-top:6px; line-height:1.5; }
+.forgot-body { padding:8px 24px 24px; }
+.step-indicator-row { display:flex; align-items:center; justify-content:center; gap:4px; margin-bottom:24px; }
+.si-dot { width:8px; height:8px; border-radius:50%; background:var(--border); }
+.si-dot.active { background:var(--green); width:24px; border-radius:4px; }
+.si-dot.done { background:var(--green); }
+
+/* ============ SEARCH ============ */
+.search-screen { background:#F8FAFC; min-height:680px; }
+.search-header { background:white; padding:12px 16px; display:flex; align-items:center; gap:10px; }
+.search-input-wrap {
+  flex:1; background:#F1F5F9; border-radius:12px; padding:10px 14px;
+  display:flex; align-items:center; gap:8px;
+  border:2px solid var(--green);
+}
+.search-cursor { display:inline-block; width:2px; height:16px; background:var(--green); animation:blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.search-cancel { color:var(--green); font-size:14px; font-weight:700; cursor:pointer; }
+.recent-section { padding:14px 16px 8px; }
+.recent-title { font-size:12px; font-weight:800; color:var(--mid-gray); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; }
+.recent-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.recent-chip { background:white; border:1.5px solid var(--border); padding:5px 12px; border-radius:20px; font-size:12px; font-weight:700; color:var(--near-black); cursor:pointer; }
+.popular-item {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 16px; border-bottom:1px solid var(--border); cursor:pointer;
+}
+.pop-icon { font-size:20px; width:36px; height:36px; background:var(--green-light); border-radius:10px; display:flex; align-items:center; justify-content:center; }
+.pop-name { font-size:14px; font-weight:700; color:var(--near-black); flex:1; }
+.pop-arrow { color:var(--mid-gray); }
+
+/* ============ SIGNUP ============ */
+.signup-extra { margin-top:12px; }
+.terms-check { display:flex; align-items:flex-start; gap:8px; margin-top:12px; }
+.checkbox { width:18px; height:18px; border:2px solid var(--green); border-radius:4px; background:var(--green); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:11px; color:white; margin-top:1px; }
+.terms-text { font-size:12px; color:var(--mid-gray); line-height:1.4; }
+.terms-link { color:var(--green); font-weight:700; }
+
+/* ============ SCREEN TOGGLE ============ */
+.screens-group { display:none; }
+.screens-group.active { display:grid; grid-template-columns:repeat(auto-fill,minmax(380px,1fr)); gap:28px; }
+
+/* ============ ORDERS LIST ============ */
+.orders-screen { background:#F8FAFC; min-height:680px; }
+.order-card {
+  background:white; border-radius:16px; margin:0 12px 10px;
+  overflow:hidden; box-shadow:var(--card-shadow);
+}
+.order-card-header {
+  background:var(--green-light); padding:10px 14px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.order-id { font-size:12px; font-weight:800; color:var(--green-dark); }
+.order-status-badge {
+  font-size:10px; font-weight:800; padding:3px 8px; border-radius:20px;
+}
+.status-delivered { background:var(--green); color:white; }
+.status-onway { background:var(--orange); color:white; }
+.status-preparing { background:var(--yellow); color:var(--near-black); }
+.order-card-body { padding:10px 14px; }
+.order-items-preview { display:flex; gap:6px; margin-bottom:8px; }
+.order-item-dot { font-size:22px; }
+.order-card-footer { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding:10px 14px; }
+.order-total { font-size:15px; font-weight:800; color:var(--near-black); }
+.reorder-btn { background:var(--green-light); color:var(--green-dark); border:none; padding:7px 16px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; font-family:var(--font-body); }
+
+/* ============ WISHLIST ============ */
+.empty-state {
+  padding:60px 24px; text-align:center;
+}
+.empty-emoji { font-size:72px; margin-bottom:16px; }
+.empty-title { font-family:var(--font-head); font-size:20px; font-weight:900; color:var(--near-black); }
+.empty-desc { font-size:14px; color:var(--mid-gray); margin-top:6px; }
+.empty-btn {
+  display:inline-block; background:var(--green); color:white;
+  padding:12px 28px; border-radius:12px; font-size:14px; font-weight:800;
+  margin-top:20px; cursor:pointer; border:none; font-family:var(--font-body);
+}
+</style>
+</head>
+<body>
+
+<div class="studio">
+  <div class="studio-header">
+    <h1>⚡ <span>Zappy</span> — UI Design Kit</h1>
+    <p>All screens designed in Blinkit/Zepto style · Mobile-first · 390px frames</p>
+  </div>
+
+  <!-- TAB NAV -->
+  <div class="screen-tabs">
+    <button class="tab active" onclick="showGroup('auth')">🔐 Auth</button>
+    <button class="tab" onclick="showGroup('home')">🏠 Home</button>
+    <button class="tab" onclick="showGroup('shop')">🛍 Shop</button>
+    <button class="tab" onclick="showGroup('cart')">🛒 Cart & Checkout</button>
+    <button class="tab" onclick="showGroup('orders')">📦 Orders</button>
+    <button class="tab" onclick="showGroup('account')">👤 Account</button>
+  </div>
+
+  <!-- ========== AUTH GROUP ========== -->
+  <div class="screens-group active" id="group-auth">
+
+    <!-- SPLASH -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">01 · Splash / Onboarding</div>
+      <div class="phone">
+        <div class="splash">
+          <div class="splash-logo">⚡<span>Zappy</span></div>
+          <div class="splash-tag">Groceries in 10 minutes. Seriously.</div>
+          <div class="splash-illus">🛵</div>
+          <button class="splash-cta">Get Started →</button>
+          <div class="splash-login">Already have an account? <span>Log In</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">02 · Login with Phone</div>
+      <div class="phone">
+        <div class="auth-screen">
+          <div class="auth-hero">
+            <div class="auth-hero-logo">⚡<span>Zappy</span></div>
+            <div class="auth-hero-sub">Fresh groceries, delivered in 10 min</div>
+          </div>
+          <div class="auth-body" style="padding-top:20px;">
+            <div class="auth-title">Welcome back 👋</div>
+            <div class="auth-sub">Enter your phone number to continue</div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <div class="phone-input-wrap">
+                <div class="country-code">🇮🇳 +91</div>
+                <input class="form-input active" value="98765 43210" style="flex:1" readonly>
+              </div>
+            </div>
+            <button class="btn-primary">Send OTP →</button>
+            <div class="divider">or continue with</div>
+            <button class="btn-google">
+              <div class="g-icon"></div>
+              Continue with Google
+            </button>
+            <div class="auth-footer" style="margin-top:24px;">
+              New to Zappy? <a href="#">Create account</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OTP -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">03 · OTP Verification</div>
+      <div class="phone">
+        <div class="auth-screen">
+          <div class="auth-hero">
+            <div class="auth-hero-logo">⚡<span>Zappy</span></div>
+            <div class="auth-hero-sub">OTP sent to +91 98765 43210</div>
+          </div>
+          <div class="auth-body" style="padding-top:20px;">
+            <div class="auth-title">Enter OTP 🔢</div>
+            <div class="auth-sub">We've sent a 4-digit code to your phone</div>
+            <div class="otp-inputs">
+              <div class="otp-box filled">8</div>
+              <div class="otp-box filled">4</div>
+              <div class="otp-box active">_</div>
+              <div class="otp-box">_</div>
+            </div>
+            <div class="resend-otp">Didn't receive OTP? <span>Resend in 0:28</span></div>
+            <button class="btn-primary" style="margin-top:8px;">Verify OTP →</button>
+            <div class="auth-footer" style="margin-top:20px;">
+              Wrong number? <a href="#">Change</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">04 · Sign Up</div>
+      <div class="phone">
+        <div class="auth-screen">
+          <div class="auth-hero">
+            <div class="auth-hero-logo">⚡<span>Zappy</span></div>
+            <div class="auth-hero-sub">Join 50,000+ happy customers</div>
+          </div>
+          <div class="auth-body" style="padding-top:20px;">
+            <div class="auth-title">Create Account 🎉</div>
+            <div class="auth-sub">Fill in your details to get started</div>
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input class="form-input active" value="Surya Kumar" readonly>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email (optional)</label>
+              <input class="form-input" value="surya@gmail.com" readonly>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <div class="phone-input-wrap">
+                <div class="country-code">🇮🇳 +91</div>
+                <input class="form-input" value="98765 43210" style="flex:1" readonly>
+              </div>
+            </div>
+            <div class="terms-check">
+              <div class="checkbox">✓</div>
+              <div class="terms-text">I agree to the <span class="terms-link">Terms of Service</span> and <span class="terms-link">Privacy Policy</span></div>
+            </div>
+            <button class="btn-primary" style="margin-top:16px;">Create Account →</button>
+            <div class="auth-footer" style="margin-top:14px;">Already have an account? <a href="#">Log In</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORGOT PASSWORD -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">05 · Forgot Password</div>
+      <div class="phone">
+        <div class="forgot-screen">
+          <div class="status-bar"><span>9:41</span><div class="status-right"><span>5G</span><div class="battery"></div></div></div>
+          <div class="forgot-illus">
+            <div class="forgot-emoji">🔑</div>
+            <div class="forgot-title">Forgot Password?</div>
+            <div class="forgot-desc">No worries! Enter your phone number and we'll send you an OTP to reset.</div>
+          </div>
+          <div class="forgot-body">
+            <div class="step-indicator-row">
+              <div class="si-dot active"></div>
+              <div class="si-dot"></div>
+              <div class="si-dot"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <div class="phone-input-wrap">
+                <div class="country-code">🇮🇳 +91</div>
+                <input class="form-input" placeholder="Enter phone number" readonly>
+              </div>
+            </div>
+            <button class="btn-primary" style="margin-top:16px;">Send Reset OTP →</button>
+            <div class="auth-footer" style="margin-top:24px;"><a href="#">← Back to Login</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /auth group -->
+
+
+  <!-- ========== HOME GROUP ========== -->
+  <div class="screens-group" id="group-home">
+
+    <!-- HOME -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">06 · Homepage</div>
+      <div class="phone">
+        <div class="home-screen">
+          <div class="home-nav">
+            <div class="location-btn">
+              <span class="loc-pin">📍</span>
+              <div class="loc-text">
+                <div class="loc-deliver">Deliver to</div>
+                <div class="loc-area">Kotagiri, TN <span class="loc-arrow">▼</span></div>
+              </div>
+            </div>
+            <div class="search-bar" style="flex:2;">🔍 Search groceries...</div>
+            <div class="nav-cart">🛒<div class="cart-badge">3</div></div>
+          </div>
+          <div class="eta-banner">
+            <div class="eta-dot"></div>
+            ⚡ Delivery in <strong>&nbsp;10–15 mins</strong>&nbsp;to your door
+          </div>
+          <div class="hero-banner">
+            <div class="hero-text">
+              <h2>Fresh Veggies<br>at Your Door 🥦</h2>
+              <p>Farm fresh, delivered in 10 min</p>
+              <button class="hero-btn">Shop Now →</button>
+            </div>
+            <div class="hero-emoji">🥬</div>
+          </div>
+          <div class="section-title">Categories <span class="see-all">See all</span></div>
+          <div class="cat-grid">
+            <div class="cat-card"><span class="cat-emoji">🥦</span><div class="cat-name">Vegetables</div><div class="cat-count">120+ items</div></div>
+            <div class="cat-card"><span class="cat-emoji">🍎</span><div class="cat-name">Fruits</div><div class="cat-count">80+ items</div></div>
+            <div class="cat-card"><span class="cat-emoji">🥛</span><div class="cat-name">Dairy & Eggs</div><div class="cat-count">60+ items</div></div>
+            <div class="cat-card"><span class="cat-emoji">🍟</span><div class="cat-name">Snacks</div><div class="cat-count">200+ items</div></div>
+            <div class="cat-card"><span class="cat-emoji">🧴</span><div class="cat-name">Personal Care</div><div class="cat-count">150+ items</div></div>
+            <div class="cat-card"><span class="cat-emoji">🥤</span><div class="cat-name">Beverages</div><div class="cat-count">90+ items</div></div>
+            <div class="cat-card"><span class="cat-emoji">🧹</span><div class="cat-name">Household</div><div class="cat-count">110+ items</div></div>
+            <div class="cat-card"><span class="cat-emoji">🍞</span><div class="cat-name">Bakery</div><div class="cat-count">45+ items</div></div>
+          </div>
+          <div class="section-title" style="color:#E97316;">⚡ Flash Deals <span class="see-all" style="color:var(--orange);">See all</span></div>
+          <div class="product-scroll" style="margin-bottom:4px;">
+            <div class="flash-card">
+              <div class="flash-timer">🔥 Ends in <span class="timer-badge">01:24:35</span></div>
+              <div class="prod-img" style="height:90px;font-size:42px;">🍅<div class="disc-badge">30% OFF</div></div>
+              <div class="prod-info"><div class="prod-name">Tomato Fresh</div><div class="prod-qty">1 kg</div><div class="prod-price-row"><div><span class="prod-price">₹29</span><span class="prod-mrp">₹42</span></div><button class="add-btn">+</button></div></div>
+            </div>
+            <div class="flash-card">
+              <div class="flash-timer">🔥 Ends in <span class="timer-badge">01:24:35</span></div>
+              <div class="prod-img" style="height:90px;font-size:42px;">🥛<div class="disc-badge">15% OFF</div></div>
+              <div class="prod-info"><div class="prod-name">Amul Full Cream Milk</div><div class="prod-qty">500ml</div><div class="prod-price-row"><div><span class="prod-price">₹25</span><span class="prod-mrp">₹30</span></div><button class="add-btn">+</button></div></div>
+            </div>
+            <div class="flash-card">
+              <div class="flash-timer">🔥 Ends in <span class="timer-badge">01:24:35</span></div>
+              <div class="prod-img" style="height:90px;font-size:42px;">🍌<div class="disc-badge">20% OFF</div></div>
+              <div class="prod-info"><div class="prod-name">Banana Robusta</div><div class="prod-qty">6 pcs</div><div class="prod-price-row"><div><span class="prod-price">₹35</span><span class="prod-mrp">₹44</span></div><button class="add-btn">+</button></div></div>
+            </div>
+          </div>
+          <div class="section-title">🔥 Best Sellers <span class="see-all">See all</span></div>
+          <div class="product-scroll" style="padding-bottom:8px;">
+            <div class="prod-card"><div class="prod-img">🥚<div class="disc-badge">10% OFF</div></div><div class="prod-info"><div class="prod-name">Farm Fresh Eggs</div><div class="prod-qty">12 pcs</div><div class="prod-price-row"><div><span class="prod-price">₹89</span><span class="prod-mrp">₹99</span></div><button class="add-btn">+</button></div></div></div>
+            <div class="prod-card"><div class="prod-img">🧀<div class="disc-badge">25% OFF</div></div><div class="prod-info"><div class="prod-name">Amul Paneer</div><div class="prod-qty">200g</div><div class="prod-price-row"><div><span class="prod-price">₹65</span><span class="prod-mrp">₹87</span></div><button class="add-btn">+</button></div></div></div>
+            <div class="prod-card"><div class="prod-img">🍫<div class="disc-badge">18% OFF</div></div><div class="prod-info"><div class="prod-name">Dairy Milk Silk</div><div class="prod-qty">60g</div><div class="prod-price-row"><div><span class="prod-price">₹49</span><span class="prod-mrp">₹60</span></div><button class="add-btn">+</button></div></div></div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item active"><div class="bnav-icon">🏠</div>Home</div>
+            <div class="bnav-item"><div class="bnav-icon">🔍</div>Search</div>
+            <div class="bnav-item"><div class="bnav-icon">🛒</div>Cart</div>
+            <div class="bnav-item"><div class="bnav-icon">📦</div>Orders</div>
+            <div class="bnav-item"><div class="bnav-icon">👤</div>Profile</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">07 · Search Screen</div>
+      <div class="phone">
+        <div class="search-screen">
+          <div class="search-header">
+            <div class="search-input-wrap">
+              <span>🔍</span>
+              <span style="font-size:14px;font-weight:600;color:var(--near-black);">tomato<span class="search-cursor"></span></span>
+            </div>
+            <div class="search-cancel">Cancel</div>
+          </div>
+          <div class="recent-section">
+            <div class="recent-title">Recent Searches</div>
+            <div class="recent-chips">
+              <div class="recent-chip">🥛 Milk</div>
+              <div class="recent-chip">🍞 Bread</div>
+              <div class="recent-chip">🥚 Eggs</div>
+              <div class="recent-chip">🥦 Spinach</div>
+            </div>
+          </div>
+          <div style="background:white;margin-top:8px;">
+            <div class="recent-title" style="padding:12px 16px 8px;">Popular Right Now</div>
+            <div class="popular-item"><div class="pop-icon">🍅</div><div class="pop-name">Tomato — 1kg · ₹29</div><span class="pop-arrow">›</span></div>
+            <div class="popular-item"><div class="pop-icon">🫑</div><div class="pop-name">Capsicum — 500g · ₹45</div><span class="pop-arrow">›</span></div>
+            <div class="popular-item"><div class="pop-icon">🧅</div><div class="pop-name">Onion — 1kg · ₹35</div><span class="pop-arrow">›</span></div>
+            <div class="popular-item"><div class="pop-icon">🥔</div><div class="pop-name">Potato — 1kg · ₹25</div><span class="pop-arrow">›</span></div>
+            <div class="popular-item"><div class="pop-icon">🫚</div><div class="pop-name">Fortune Sunflower Oil — 1L · ₹145</div><span class="pop-arrow">›</span></div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">🏠</div>Home</div>
+            <div class="bnav-item active"><div class="bnav-icon">🔍</div>Search</div>
+            <div class="bnav-item"><div class="bnav-icon">🛒</div>Cart</div>
+            <div class="bnav-item"><div class="bnav-icon">📦</div>Orders</div>
+            <div class="bnav-item"><div class="bnav-icon">👤</div>Profile</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /home group -->
+
+
+  <!-- ========== SHOP GROUP ========== -->
+  <div class="screens-group" id="group-shop">
+
+    <!-- PLP -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">08 · Product Listing Page</div>
+      <div class="phone">
+        <div class="plp-screen">
+          <div class="plp-header">
+            <div class="back-btn">←</div>
+            <div class="plp-title">🥦 Vegetables</div>
+            <div class="filter-btn">⚙ Filter</div>
+          </div>
+          <div class="sort-chips">
+            <div class="sort-chip active">Relevance</div>
+            <div class="sort-chip">Price: Low→High</div>
+            <div class="sort-chip">Price: High→Low</div>
+            <div class="sort-chip">Popular</div>
+            <div class="sort-chip">Discount</div>
+          </div>
+          <div class="cat-chips">
+            <div class="cat-chip active">🌿 All</div>
+            <div class="cat-chip">🍅 Tomato</div>
+            <div class="cat-chip">🥬 Leafy</div>
+            <div class="cat-chip">🫑 Peppers</div>
+            <div class="cat-chip">🧅 Onion</div>
+          </div>
+          <div style="padding:4px 16px 8px;font-size:12px;font-weight:600;color:var(--mid-gray);">Showing 124 items</div>
+          <div class="plp-grid">
+            <div class="plp-prod"><div class="plp-prod-img">🍅<div class="disc-badge">30% OFF</div></div><div class="plp-prod-info"><div class="bestseller-badge">⭐ BESTSELLER</div><div class="prod-name">Fresh Tomato</div><div class="prod-qty">1 kg</div><div class="prod-price-row"><div><span class="prod-price">₹29</span><span class="prod-mrp">₹42</span></div><button class="add-btn">+</button></div></div></div>
+            <div class="plp-prod"><div class="plp-prod-img">🥬<div class="disc-badge">20% OFF</div></div><div class="plp-prod-info"><div style="height:16px"></div><div class="prod-name">Fresh Spinach</div><div class="prod-qty">250g</div><div class="prod-price-row"><div><span class="prod-price">₹19</span><span class="prod-mrp">₹24</span></div><button class="add-btn">+</button></div></div></div>
+            <div class="plp-prod"><div class="plp-prod-img">🧅</div><div class="plp-prod-info"><div class="low-stock-badge">⚠ LOW STOCK</div><div class="prod-name">Onion Premium</div><div class="prod-qty">1 kg</div><div class="prod-price-row"><div><span class="prod-price">₹35</span></div><div class="qty-stepper"><button class="qty-btn">-</button><span class="qty-num">2</span><button class="qty-btn">+</button></div></div></div></div>
+            <div class="plp-prod"><div class="plp-prod-img">🥔<div class="disc-badge">12% OFF</div></div><div class="plp-prod-info"><div style="height:16px"></div><div class="prod-name">Potato</div><div class="prod-qty">1 kg</div><div class="prod-price-row"><div><span class="prod-price">₹25</span><span class="prod-mrp">₹29</span></div><button class="add-btn">+</button></div></div></div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">🏠</div>Home</div>
+            <div class="bnav-item active"><div class="bnav-icon">🔍</div>Search</div>
+            <div class="bnav-item"><div class="bnav-icon">🛒</div>Cart</div>
+            <div class="bnav-item"><div class="bnav-icon">📦</div>Orders</div>
+            <div class="bnav-item"><div class="bnav-icon">👤</div>Profile</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDP -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">09 · Product Detail Page</div>
+      <div class="phone">
+        <div class="pdp-screen">
+          <div class="pdp-gallery">
+            <div class="back-btn" style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,0.9);">←</div>
+            <div class="pdp-wishlist">🤍</div>
+            <div class="pdp-emoji">🍅</div>
+            <div class="gallery-dots"><div class="gdot active"></div><div class="gdot"></div><div class="gdot"></div></div>
+          </div>
+          <div class="pdp-body">
+            <div class="pdp-brand">ZAPPY FRESH</div>
+            <div class="pdp-name">Farm Fresh Tomatoes</div>
+            <div class="pdp-size-row">
+              <div class="size-chip active">500g</div>
+              <div class="size-chip">1 kg</div>
+              <div class="size-chip">2 kg</div>
+            </div>
+            <div class="pdp-eta"><div class="eta-green"></div><div class="pdp-eta-text">Delivery in 12 minutes to Kotagiri</div></div>
+            <div class="pdp-price-row">
+              <div class="pdp-price">₹29</div>
+              <div class="pdp-mrp">₹42</div>
+              <div class="pdp-disc">30% OFF</div>
+            </div>
+            <div class="pdp-qty-row">
+              <div class="pdp-qty-label">Quantity</div>
+              <div class="pdp-stepper">
+                <button class="stepper-btn">−</button>
+                <div class="stepper-val">1</div>
+                <button class="stepper-btn">+</button>
+              </div>
+            </div>
+            <button class="pdp-add-btn">🛒 Add to Cart — ₹29</button>
+            <div class="expand-section"><div class="expand-title">📋 Product Details</div><span>›</span></div>
+            <div class="expand-section"><div class="expand-title">🌿 Nutritional Info</div><span>›</span></div>
+            <div class="expand-section"><div class="expand-title">⭐ Reviews (124)</div><span>›</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /shop group -->
+
+
+  <!-- ========== CART + CHECKOUT GROUP ========== -->
+  <div class="screens-group" id="group-cart">
+
+    <!-- CART -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">10 · Cart Page</div>
+      <div class="phone">
+        <div class="cart-screen">
+          <div class="cart-header">
+            <div class="back-btn">←</div>
+            <div class="cart-title">My Cart</div>
+            <div class="cart-count">3 items</div>
+          </div>
+          <div class="free-del-banner">
+            <div>
+              <div class="free-del-text">Add ₹102 more for FREE delivery!</div>
+              <div class="free-del-progress"><div class="free-del-fill"></div></div>
+            </div>
+          </div>
+          <div class="cart-section">
+            <div class="cart-section-title">Items in your cart</div>
+            <div class="cart-item">
+              <div class="cart-item-img">🍅</div>
+              <div class="cart-item-info"><div class="cart-item-name">Farm Fresh Tomatoes</div><div class="cart-item-qty-label">500g · ₹29 each</div></div>
+              <div class="cart-item-stepper"><button class="cs-btn">-</button><span class="cs-val">2</span><button class="cs-btn">+</button></div>
+              <div class="cart-item-price">₹58</div>
+            </div>
+            <div class="cart-item">
+              <div class="cart-item-img">🥛</div>
+              <div class="cart-item-info"><div class="cart-item-name">Amul Full Cream Milk</div><div class="cart-item-qty-label">500ml · ₹25 each</div></div>
+              <div class="cart-item-stepper"><button class="cs-btn">-</button><span class="cs-val">1</span><button class="cs-btn">+</button></div>
+              <div class="cart-item-price">₹25</div>
+            </div>
+            <div class="cart-item">
+              <div class="cart-item-img">🥚</div>
+              <div class="cart-item-info"><div class="cart-item-name">Farm Fresh Eggs</div><div class="cart-item-qty-label">12 pcs · ₹89</div></div>
+              <div class="cart-item-stepper"><button class="cs-btn">-</button><span class="cs-val">1</span><button class="cs-btn">+</button></div>
+              <div class="cart-item-price">₹89</div>
+            </div>
+          </div>
+          <div class="cart-section" style="margin-top:8px;">
+            <div class="coupon-row"><span class="coupon-icon">🏷</span><span class="coupon-text">Apply coupon / promo code</span><span class="coupon-apply">Apply →</span></div>
+          </div>
+          <div class="cart-section" style="margin-top:8px;">
+            <div class="cart-section-title">Bill Summary</div>
+            <div class="bill-row"><span>Item Total</span><span>₹172</span></div>
+            <div class="bill-row"><span>Delivery Charges</span><span class="strike">₹30</span><span class="green" style="margin-left:6px;">FREE</span></div>
+            <div class="bill-row"><span>GST (5%)</span><span>₹8.60</span></div>
+            <div class="bill-row"><span>Coupon (ZAPPY10)</span><span class="green">-₹17.20</span></div>
+            <div class="bill-row total"><span>Grand Total</span><span>₹163.40</span></div>
+            <div class="savings-chip">🎉 You're saving ₹47.20 on this order!</div>
+          </div>
+          <div class="cart-cta">
+            <button class="proceed-btn"><span>Proceed to Checkout</span><span>₹163.40 →</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKOUT -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">11 · Checkout Page</div>
+      <div class="phone">
+        <div class="checkout-screen">
+          <div class="cart-header">
+            <div class="back-btn">←</div>
+            <div class="cart-title">Checkout</div>
+          </div>
+          <div style="padding:10px 0 0;">
+            <div class="checkout-step"><div class="step-num">1</div><div class="step-label">Delivery Address</div><div class="step-edit">Change</div></div>
+            <div class="address-card">
+              <div class="addr-type">🏠 HOME</div>
+              <div class="addr-name">Surya Kumar</div>
+              <div class="addr-detail">14/2, Nilgiris Road, Kotagiri — 643217, Tamil Nadu</div>
+            </div>
+            <div class="checkout-step" style="margin-top:4px;"><div class="step-num">2</div><div class="step-label">Delivery Slot</div></div>
+            <div class="slot-row">
+              <div class="slot-card active"><div class="slot-time">⚡ Express</div><div class="slot-label">10–20 min</div><div class="slot-price">FREE</div></div>
+              <div class="slot-card"><div class="slot-time">🕐 Today</div><div class="slot-label">6 PM – 8 PM</div><div class="slot-price">FREE</div></div>
+              <div class="slot-card"><div class="slot-time">📅 Tomorrow</div><div class="slot-label">10 AM – 12 PM</div><div class="slot-price">FREE</div></div>
+            </div>
+            <div class="checkout-step" style="margin-top:4px;"><div class="step-num">3</div><div class="step-label">Payment Method</div></div>
+            <div class="payment-section">
+              <div class="pay-option"><div class="pay-icon" style="background:#F0FDF4;">📱</div><div><div class="pay-label">UPI</div><div style="font-size:11px;color:var(--mid-gray);">GPay, PhonePe, Paytm</div></div><div class="radio-outer"><div class="radio-inner"></div></div></div>
+              <div class="pay-option"><div class="pay-icon" style="background:#EFF6FF;">💳</div><div class="pay-label">Credit / Debit Card</div><div class="radio-outer"></div></div>
+              <div class="pay-option"><div class="pay-icon" style="background:#FFFBEB;">💵</div><div class="pay-label">Cash on Delivery</div><div class="radio-outer"></div></div>
+            </div>
+            <div style="background:white;margin:8px 12px;border-radius:14px;padding:12px 14px;font-size:13px;border:2px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;font-weight:600;color:var(--mid-gray)"><span>Order Total (3 items)</span><span style="font-size:16px;font-weight:800;color:var(--near-black);">₹163.40</span></div>
+              <div style="font-size:11px;color:var(--green);font-weight:700;margin-top:4px;">✅ Secure · 100% Safe · PCI-DSS Compliant</div>
+            </div>
+            <button class="place-order-btn">🛒 Place Order — ₹163.40</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /cart group -->
+
+
+  <!-- ========== ORDERS GROUP ========== -->
+  <div class="screens-group" id="group-orders">
+
+    <!-- ORDER TRACKING -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">12 · Order Tracking (Live)</div>
+      <div class="phone">
+        <div class="track-screen">
+          <div class="track-hero">
+            <div class="back-btn" style="background:rgba(255,255,255,0.2);color:white;margin-bottom:10px;">←</div>
+            <div class="track-order-id">Order #ZP-20482</div>
+            <div class="track-headline">🛵 On the Way!</div>
+            <div class="track-eta-chip"><div class="eta-dot"></div><div class="track-eta-text">Arriving in ~8 minutes</div></div>
+          </div>
+          <div class="track-map">
+            <div style="text-align:center;">
+              <div class="map-pin">🗺</div>
+              <div style="font-size:12px;font-weight:700;color:#0369a1;margin-top:4px;">Live Rider Location</div>
+              <div style="font-size:10px;color:#0284c7;margin-top:2px;">(Mapbox GL integration)</div>
+            </div>
+          </div>
+          <div class="progress-steps">
+            <div class="step-line">
+              <div class="step-indicator"><div class="step-dot done">✓</div><div class="step-connector done"></div></div>
+              <div class="step-info"><div class="step-name">Order Placed</div><div class="step-time">2:14 PM</div></div>
+            </div>
+            <div class="step-line">
+              <div class="step-indicator"><div class="step-dot done">✓</div><div class="step-connector done"></div></div>
+              <div class="step-info"><div class="step-name">Order Packed</div><div class="step-time">2:18 PM</div></div>
+            </div>
+            <div class="step-line">
+              <div class="step-indicator"><div class="step-dot done">✓</div><div class="step-connector"></div></div>
+              <div class="step-info"><div class="step-name">Rider Picked Up</div><div class="step-time">2:22 PM</div></div>
+            </div>
+            <div class="step-line">
+              <div class="step-indicator"><div class="step-dot active">🛵</div><div class="step-connector"></div></div>
+              <div class="step-info"><div class="step-name">On the Way</div><div class="step-time">In progress...</div></div>
+            </div>
+            <div class="step-line">
+              <div class="step-indicator"><div class="step-dot pending">✓</div></div>
+              <div class="step-info"><div class="step-name">Delivered</div><div class="step-time">~2:30 PM</div></div>
+            </div>
+          </div>
+          <div class="rider-card">
+            <div class="rider-avatar">🧑</div>
+            <div class="rider-info">
+              <div class="rider-name">Rajan Kumar</div>
+              <div class="rider-role">Your Delivery Rider · Hero Splendor</div>
+              <div class="rider-rating">⭐⭐⭐⭐⭐ 4.9 (312 deliveries)</div>
+            </div>
+            <div class="rider-call">📞</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS LIST -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">13 · My Orders</div>
+      <div class="phone">
+        <div class="orders-screen">
+          <div class="cart-header">
+            <div class="back-btn">←</div>
+            <div class="cart-title">My Orders</div>
+          </div>
+          <div style="padding:10px 0;">
+            <div class="order-card">
+              <div class="order-card-header"><div class="order-id">Order #ZP-20482</div><div class="order-status-badge status-onway">🛵 On the Way</div></div>
+              <div class="order-card-body">
+                <div style="font-size:12px;color:var(--mid-gray);margin-bottom:6px;">Today, 2:14 PM · 3 items</div>
+                <div class="order-items-preview"><span class="order-item-dot">🍅</span><span class="order-item-dot">🥛</span><span class="order-item-dot">🥚</span></div>
+              </div>
+              <div class="order-card-footer"><div class="order-total">₹163.40</div><button class="reorder-btn" style="background:var(--orange);color:white;">Track Order →</button></div>
+            </div>
+            <div class="order-card">
+              <div class="order-card-header"><div class="order-id">Order #ZP-20411</div><div class="order-status-badge status-delivered">✅ Delivered</div></div>
+              <div class="order-card-body">
+                <div style="font-size:12px;color:var(--mid-gray);margin-bottom:6px;">Yesterday, 6:45 PM · 5 items</div>
+                <div class="order-items-preview"><span class="order-item-dot">🍞</span><span class="order-item-dot">🧀</span><span class="order-item-dot">🥛</span><span class="order-item-dot">🍌</span><span class="order-item-dot">🍎</span></div>
+              </div>
+              <div class="order-card-footer"><div class="order-total">₹347.00</div><button class="reorder-btn">🔁 Reorder</button></div>
+            </div>
+            <div class="order-card">
+              <div class="order-card-header"><div class="order-id">Order #ZP-20398</div><div class="order-status-badge status-delivered">✅ Delivered</div></div>
+              <div class="order-card-body">
+                <div style="font-size:12px;color:var(--mid-gray);margin-bottom:6px;">Apr 20, 3:10 PM · 2 items</div>
+                <div class="order-items-preview"><span class="order-item-dot">🥚</span><span class="order-item-dot">🧴</span></div>
+              </div>
+              <div class="order-card-footer"><div class="order-total">₹129.00</div><button class="reorder-btn">🔁 Reorder</button></div>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">🏠</div>Home</div>
+            <div class="bnav-item"><div class="bnav-icon">🔍</div>Search</div>
+            <div class="bnav-item"><div class="bnav-icon">🛒</div>Cart</div>
+            <div class="bnav-item active"><div class="bnav-icon">📦</div>Orders</div>
+            <div class="bnav-item"><div class="bnav-icon">👤</div>Profile</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /orders group -->
+
+
+  <!-- ========== ACCOUNT GROUP ========== -->
+  <div class="screens-group" id="group-account">
+
+    <!-- ACCOUNT -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">14 · Account / Profile</div>
+      <div class="phone">
+        <div class="account-screen">
+          <div class="account-header">
+            <div class="acct-avatar">😊</div>
+            <div class="acct-name">Surya Kumar</div>
+            <div class="acct-phone">+91 98765 43210</div>
+            <div class="acct-stats">
+              <div class="acct-stat"><div class="stat-val">47</div><div class="stat-key">Orders</div></div>
+              <div class="acct-stat"><div class="stat-val">4.9★</div><div class="stat-key">Rating</div></div>
+              <div class="acct-stat"><div class="stat-val">₹8.2k</div><div class="stat-key">Saved</div></div>
+            </div>
+          </div>
+          <div class="menu-section">
+            <div class="menu-item"><div class="menu-icon" style="background:#F0FDF4;">📦</div><div><div class="menu-label">My Orders</div><div class="menu-sub">Track, reorder, review</div></div><span class="menu-arrow">›</span></div>
+            <div class="menu-item"><div class="menu-icon" style="background:#EFF6FF;">📍</div><div><div class="menu-label">Saved Addresses</div><div class="menu-sub">Home, Office, Other</div></div><span class="menu-arrow">›</span></div>
+            <div class="menu-item"><div class="menu-icon" style="background:#FFFBEB;">🏷</div><div><div class="menu-label">Coupons & Offers</div><div class="menu-sub">3 active coupons</div></div><span class="menu-arrow">›</span></div>
+            <div class="menu-item"><div class="menu-icon" style="background:#FDF4FF;">🔁</div><div><div class="menu-label">Subscriptions</div><div class="menu-sub">Daily milk, eggs</div></div><span class="menu-arrow">›</span></div>
+          </div>
+          <div class="menu-section" style="margin-top:10px;">
+            <div class="menu-item"><div class="menu-icon" style="background:#F0FDF4;">💳</div><div><div class="menu-label">Payment Methods</div><div class="menu-sub">UPI, Cards</div></div><span class="menu-arrow">›</span></div>
+            <div class="menu-item"><div class="menu-icon" style="background:#FEF2F2;">🛡</div><div><div class="menu-label">Privacy & Security</div></div><span class="menu-arrow">›</span></div>
+            <div class="menu-item"><div class="menu-icon" style="background:#F1F5F9;">🌐</div><div><div class="menu-label">Language</div><div class="menu-sub">English</div></div><span class="menu-arrow">›</span></div>
+            <div class="menu-item"><div class="menu-icon" style="background:#FEF2F2;">🚪</div><div class="menu-label" style="color:#EF4444;">Log Out</div><span class="menu-arrow" style="color:#EF4444;">›</span></div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">🏠</div>Home</div>
+            <div class="bnav-item"><div class="bnav-icon">🔍</div>Search</div>
+            <div class="bnav-item"><div class="bnav-icon">🛒</div>Cart</div>
+            <div class="bnav-item"><div class="bnav-icon">📦</div>Orders</div>
+            <div class="bnav-item active"><div class="bnav-icon">👤</div>Profile</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WISHLIST / EMPTY STATE -->
+    <div class="screen-wrap visible">
+      <div class="screen-label">15 · Wishlist (Empty State)</div>
+      <div class="phone">
+        <div style="background:white;min-height:680px;">
+          <div class="cart-header">
+            <div class="back-btn">←</div>
+            <div class="cart-title">Wishlist ❤️</div>
+          </div>
+          <div class="empty-state">
+            <div class="empty-emoji">🤍</div>
+            <div class="empty-title">Nothing saved yet</div>
+            <div class="empty-desc">Tap the ❤️ on any product to save it here for later</div>
+            <button class="empty-btn">Browse Products →</button>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">🏠</div>Home</div>
+            <div class="bnav-item"><div class="bnav-icon">🔍</div>Search</div>
+            <div class="bnav-item"><div class="bnav-icon">🛒</div>Cart</div>
+            <div class="bnav-item"><div class="bnav-icon">📦</div>Orders</div>
+            <div class="bnav-item active"><div class="bnav-icon">👤</div>Profile</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /account group -->
+
+</div><!-- /studio -->
+
+<script>
+function showGroup(id) {
+  document.querySelectorAll('.screens-group').forEach(g => g.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('group-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

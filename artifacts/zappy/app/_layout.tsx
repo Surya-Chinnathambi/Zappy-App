@@ -32,12 +32,23 @@ function RootLayoutNav() {
       />
       <Stack.Screen
         name="category/[id]"
-        options={{
-          title: "",
-          headerTintColor: "#0C831F",
-          headerStyle: { backgroundColor: "#fff" },
-          headerShadowVisible: false,
-        }}
+        options={{ headerShown: false, presentation: "card" }}
+      />
+      <Stack.Screen
+        name="order/[id]"
+        options={{ headerShown: false, presentation: "card" }}
+      />
+      <Stack.Screen
+        name="notifications"
+        options={{ headerShown: false, presentation: "card" }}
+      />
+      <Stack.Screen
+        name="offers"
+        options={{ headerShown: false, presentation: "card" }}
+      />
+      <Stack.Screen
+        name="wishlist"
+        options={{ headerShown: false, presentation: "card" }}
       />
     </Stack>
   );
