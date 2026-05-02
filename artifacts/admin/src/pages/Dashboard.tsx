@@ -8,7 +8,7 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
-import { api, Stats } from "@/lib/api";
+import { api, Stats, AdminOrder } from "@/lib/api";
 import { formatCurrency, formatDate, ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -24,24 +24,35 @@ const STATUS_ICON: Record<string, any> = {
 
 const PIE_COLORS = ["#8B5CF6", "#10B981", "#3B82F6", "#F59E0B", "#EF4444"];
 
-function generateRevenueData(totalRevenue: number, totalOrders: number) {
-  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const weights = [0.10, 0.12, 0.13, 0.14, 0.16, 0.20, 0.15];
-  return days.map((day, i) => ({
-    day,
-    revenue: Math.round(totalRevenue * weights[i]),
-    orders: Math.round(totalOrders * weights[i]),
-  }));
+function buildTimelineData(orders: AdminOrder[]) {
+  const days: Record<string, { label: string; revenue: number; orders: number }> = {};
+  const now = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().split("T")[0];
+    const label = d.toLocaleDateString("en", { weekday: "short" });
+    days[key] = { label, revenue: 0, orders: 0 };
+  }
+  for (const o of orders) {
+    const key = (o.createdAt ?? "").split("T")[0];
+    if (days[key]) {
+      days[key].revenue += Number(o.total);
+      days[key].orders += 1;
+    }
+  }
+  return Object.values(days).map((d) => ({ day: d.label, revenue: d.revenue, orders: d.orders }));
 }
 
 export function Dashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
+  const [allOrders, setAllOrders] = useState<AdminOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.stats()
-      .then(setStats)
+    Promise.all([api.stats(), api.getOrders()])
+      .then(([s, orders]) => { setStats(s); setAllOrders(orders); })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
@@ -80,7 +91,7 @@ export function Dashboard() {
   const orders = stats?.orders ?? 0;
   const avgOrder = orders > 0 ? Math.round(revenue / orders) : 0;
 
-  const revenueData = generateRevenueData(revenue, orders);
+  const revenueData = buildTimelineData(allOrders);
 
   const statusData = ["processing", "confirmed", "out_for_delivery", "delivered", "cancelled"].map((s) => ({
     name: ORDER_STATUS_LABELS[s] ?? s,

@@ -9,6 +9,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -34,7 +35,15 @@ export default function CartScreen() {
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [addressOverride, setAddressOverride] = useState<string | null>(null);
   const address = addressOverride ?? user?.address ?? "";
-  const [tempAddress, setTempAddress] = useState("");
+  const [addrType, setAddrType] = useState<"Home" | "Work" | "Other">("Home");
+  const [addrName, setAddrName] = useState("");
+  const [addrPhone, setAddrPhone] = useState("");
+  const [addrHouse, setAddrHouse] = useState("");
+  const [addrStreet, setAddrStreet] = useState("");
+  const [addrLandmark, setAddrLandmark] = useState("");
+  const [addrCity, setAddrCity] = useState("");
+  const [addrState, setAddrState] = useState("");
+  const [addrPincode, setAddrPincode] = useState("");
   const [placing, setPlacing] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "upi" | "card">("cod");
   const [couponCode, setCouponCode] = useState("");
@@ -57,6 +66,38 @@ export default function CartScreen() {
     } else {
       Alert.alert("Invalid Coupon", "This coupon code is not valid or has expired.");
     }
+  };
+
+  const openAddressModal = () => {
+    const existing = address;
+    const parts = existing.split(",").map((s: string) => s.trim());
+    const hasLandmark = parts.length >= 5;
+    setAddrName(user?.name ?? "");
+    setAddrPhone(user?.phone ?? "");
+    setAddrHouse(parts[0] ?? "");
+    setAddrStreet(parts[1] ?? "");
+    if (hasLandmark) {
+      setAddrLandmark(parts[2]?.replace(/^Near\s+/i, "") ?? "");
+      setAddrCity(parts[3] ?? "");
+      const [st, pin] = (parts[4] ?? "").split(/\s*-\s*/);
+      setAddrState(st?.trim() ?? ""); setAddrPincode(pin?.trim() ?? "");
+    } else {
+      setAddrLandmark("");
+      setAddrCity(parts[2] ?? "");
+      const [st, pin] = (parts[3] ?? "").split(/\s*-\s*/);
+      setAddrState(st?.trim() ?? ""); setAddrPincode(pin?.trim() ?? "");
+    }
+    setShowAddressModal(true);
+  };
+
+  const saveDeliveryAddress = () => {
+    if (!addrHouse.trim() || !addrStreet.trim() || !addrCity.trim() || !addrState.trim() || !addrPincode.trim()) {
+      Alert.alert("Address Incomplete", "Please fill all required fields (marked with *).");
+      return;
+    }
+    const parts = [addrHouse, addrStreet, addrLandmark ? `Near ${addrLandmark}` : "", addrCity, `${addrState} - ${addrPincode}`].filter(Boolean);
+    setAddressOverride(parts.join(", "));
+    setShowAddressModal(false);
   };
 
   const handleCheckout = async () => {
@@ -154,7 +195,7 @@ export default function CartScreen() {
 
             {/* Delivery address */}
             <Pressable
-              onPress={() => { setTempAddress(address); setShowAddressModal(true); }}
+              onPress={openAddressModal}
 
               style={[
                 styles.addressCard,
@@ -356,42 +397,72 @@ export default function CartScreen() {
         </Pressable>
       </View>
 
-      {/* Address Modal */}
+      {/* Address Modal — Flipkart style */}
       <Modal visible={showAddressModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
+          <View style={[styles.addrSheet, { backgroundColor: colors.card }]}>
             <View style={styles.modalHandle} />
-            <Text style={[styles.modalTitle, { color: colors.foreground }]}>Delivery Address</Text>
-            <Text style={[styles.modalSubtitle, { color: colors.mutedForeground }]}>
-              Enter the address where you want your order delivered
-            </Text>
-            <TextInput
-              style={[styles.addressInput, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]}
-              value={tempAddress}
-              onChangeText={setTempAddress}
-              multiline
-              numberOfLines={3}
-              placeholder="e.g. Flat 4B, Green Valley Apartments, MG Road, Bangalore - 560001"
-              placeholderTextColor={colors.mutedForeground}
-              autoFocus
-            />
-            <Pressable
-              onPress={() => {
-                if (!tempAddress.trim()) {
-                  Alert.alert("Required", "Please enter a valid delivery address.");
-                  return;
-                }
-                setAddressOverride(tempAddress);
-                setShowAddressModal(false);
-              }}
-              style={[styles.saveBtn, { backgroundColor: colors.primary }]}
-            >
-              <Feather name="map-pin" size={16} color="#fff" />
-              <Text style={styles.saveBtnText}>Save Address</Text>
-            </Pressable>
-            <Pressable onPress={() => setShowAddressModal(false)} style={styles.cancelBtn}>
-              <Text style={[styles.cancelBtnText, { color: colors.mutedForeground }]}>Cancel</Text>
-            </Pressable>
+            <View style={styles.addrHeader}>
+              <View>
+                <Text style={[styles.addrTitle, { color: colors.foreground }]}>Delivery Address</Text>
+                <Text style={[styles.addrSub, { color: colors.mutedForeground }]}>Where should we deliver?</Text>
+              </View>
+              <Pressable onPress={() => setShowAddressModal(false)} style={[styles.addrCloseBtn, { backgroundColor: colors.muted }]}>
+                <Feather name="x" size={18} color={colors.foreground} />
+              </Pressable>
+            </View>
+            <ScrollView style={styles.addrScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              {/* Address type */}
+              <Text style={[styles.addrFieldLabel, { color: colors.mutedForeground }]}>Address Type</Text>
+              <View style={styles.addrTypeRow}>
+                {(["Home", "Work", "Other"] as const).map((type) => (
+                  <Pressable key={type} onPress={() => setAddrType(type)}
+                    style={[styles.addrTypeChip, { borderColor: addrType === type ? colors.primary : colors.border, backgroundColor: addrType === type ? colors.primary + "15" : colors.muted }]}>
+                    <Feather name={type === "Home" ? "home" : type === "Work" ? "briefcase" : "map-pin"} size={13} color={addrType === type ? colors.primary : colors.mutedForeground} />
+                    <Text style={[styles.addrTypeLabel, { color: addrType === type ? colors.primary : colors.foreground, fontFamily: addrType === type ? "Inter_700Bold" : "Inter_500Medium" }]}>{type}</Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={[styles.addrFieldLabel, { color: colors.mutedForeground }]}>Full Name <Text style={{ color: "#EF4444" }}>*</Text></Text>
+              <TextInput style={[styles.addrField, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]} value={addrName} onChangeText={setAddrName} placeholder="e.g. Arun Kumar" placeholderTextColor={colors.mutedForeground} returnKeyType="next" />
+
+              <Text style={[styles.addrFieldLabel, { color: colors.mutedForeground }]}>Phone Number <Text style={{ color: "#EF4444" }}>*</Text></Text>
+              <TextInput style={[styles.addrField, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]} value={addrPhone} onChangeText={setAddrPhone} placeholder="10-digit mobile number" placeholderTextColor={colors.mutedForeground} keyboardType="phone-pad" maxLength={10} returnKeyType="next" />
+
+              <Text style={[styles.addrFieldLabel, { color: colors.mutedForeground }]}>House / Flat / Block No. <Text style={{ color: "#EF4444" }}>*</Text></Text>
+              <TextInput style={[styles.addrField, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]} value={addrHouse} onChangeText={setAddrHouse} placeholder="e.g. Flat 4B, Block A" placeholderTextColor={colors.mutedForeground} returnKeyType="next" />
+
+              <Text style={[styles.addrFieldLabel, { color: colors.mutedForeground }]}>Apartment / Road / Area <Text style={{ color: "#EF4444" }}>*</Text></Text>
+              <TextInput style={[styles.addrField, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]} value={addrStreet} onChangeText={setAddrStreet} placeholder="e.g. Green Valley Apartments, MG Road" placeholderTextColor={colors.mutedForeground} returnKeyType="next" />
+
+              <Text style={[styles.addrFieldLabel, { color: colors.mutedForeground }]}>Landmark <Text style={{ color: colors.mutedForeground, fontFamily: "Inter_400Regular" }}>(optional)</Text></Text>
+              <TextInput style={[styles.addrField, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]} value={addrLandmark} onChangeText={setAddrLandmark} placeholder="e.g. Near HDFC Bank" placeholderTextColor={colors.mutedForeground} returnKeyType="next" />
+
+              <View style={styles.addrRowFields}>
+                <View style={{ flex: 3 }}>
+                  <Text style={[styles.addrFieldLabel, { color: colors.mutedForeground }]}>City <Text style={{ color: "#EF4444" }}>*</Text></Text>
+                  <TextInput style={[styles.addrField, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]} value={addrCity} onChangeText={setAddrCity} placeholder="Bangalore" placeholderTextColor={colors.mutedForeground} returnKeyType="next" />
+                </View>
+                <View style={{ width: 10 }} />
+                <View style={{ flex: 2 }}>
+                  <Text style={[styles.addrFieldLabel, { color: colors.mutedForeground }]}>Pincode <Text style={{ color: "#EF4444" }}>*</Text></Text>
+                  <TextInput style={[styles.addrField, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]} value={addrPincode} onChangeText={setAddrPincode} placeholder="560001" placeholderTextColor={colors.mutedForeground} keyboardType="numeric" maxLength={6} returnKeyType="next" />
+                </View>
+              </View>
+
+              <Text style={[styles.addrFieldLabel, { color: colors.mutedForeground }]}>State <Text style={{ color: "#EF4444" }}>*</Text></Text>
+              <TextInput style={[styles.addrField, { backgroundColor: colors.muted, color: colors.foreground, borderColor: colors.border }]} value={addrState} onChangeText={setAddrState} placeholder="Karnataka" placeholderTextColor={colors.mutedForeground} returnKeyType="done" />
+
+              <Pressable onPress={saveDeliveryAddress} style={[styles.saveBtn, { backgroundColor: colors.primary, marginTop: 16, flexDirection: "row", gap: 8 }]}>
+                <Feather name="map-pin" size={16} color="#fff" />
+                <Text style={styles.saveBtnText}>Save {addrType} Address</Text>
+              </Pressable>
+              <Pressable onPress={() => setShowAddressModal(false)} style={styles.cancelBtn}>
+                <Text style={[styles.cancelBtnText, { color: colors.mutedForeground }]}>Cancel</Text>
+              </Pressable>
+              <View style={{ height: 28 }} />
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -497,11 +568,19 @@ const styles = StyleSheet.create({
   checkoutBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", borderRadius: 12, paddingVertical: 14, gap: 8 },
   checkoutText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
-  modalSheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 36 },
-  modalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "#ccc", alignSelf: "center", marginBottom: 16 },
-  modalTitle: { fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 4 },
-  modalSubtitle: { fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 16, lineHeight: 20 },
-  addressInput: { borderRadius: 10, borderWidth: 1, padding: 12, fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 90, textAlignVertical: "top", marginBottom: 16 },
+  modalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "#ccc", alignSelf: "center", marginBottom: 0 },
+  addrSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "93%", overflow: "hidden" },
+  addrHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
+  addrTitle: { fontSize: 18, fontFamily: "Inter_700Bold" },
+  addrSub: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  addrCloseBtn: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  addrScroll: { paddingHorizontal: 20 },
+  addrFieldLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold", letterSpacing: 0.3, marginTop: 14, marginBottom: 6 },
+  addrField: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Inter_400Regular" },
+  addrRowFields: { flexDirection: "row", alignItems: "flex-start" },
+  addrTypeRow: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  addrTypeChip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 20, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 8 },
+  addrTypeLabel: { fontSize: 13 },
   saveBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 10, paddingVertical: 14, marginBottom: 8 },
   saveBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   cancelBtn: { alignItems: "center", padding: 10 },
