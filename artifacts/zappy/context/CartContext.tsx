@@ -1,0 +1,175 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { Product } from "@/data/products";
+
+export interface CartItem extends Product {
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  items: CartItem[];
+  total: number;
+  deliveryFee: number;
+  status: "delivered" | "processing" | "out_for_delivery" | "cancelled";
+  date: string;
+  address: string;
+  estimatedTime?: string;
+}
+
+interface CartContextType {
+  items: CartItem[];
+  orders: Order[];
+  addToCart: (product: Product) => void;
+  removeFromCart: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
+  clearCart: () => void;
+  placeOrder: (address: string) => void;
+  itemCount: number;
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+}
+
+const CartContext = createContext<CartContextType | null>(null);
+
+const CART_KEY = "zappy_cart";
+const ORDERS_KEY = "zappy_orders";
+const DELIVERY_FEE = 19;
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const cartData = await AsyncStorage.getItem(CART_KEY);
+        const ordersData = await AsyncStorage.getItem(ORDERS_KEY);
+        if (cartData) setItems(JSON.parse(cartData));
+        if (ordersData) setOrders(JSON.parse(ordersData));
+      } catch {}
+    })();
+  }, []);
+
+  const saveCart = useCallback(async (newItems: CartItem[]) => {
+    await AsyncStorage.setItem(CART_KEY, JSON.stringify(newItems));
+  }, []);
+
+  const saveOrders = useCallback(async (newOrders: Order[]) => {
+    await AsyncStorage.setItem(ORDERS_KEY, JSON.stringify(newOrders));
+  }, []);
+
+  const addToCart = useCallback(
+    (product: Product) => {
+      setItems((prev) => {
+        const existing = prev.find((i) => i.id === product.id);
+        let updated: CartItem[];
+        if (existing) {
+          updated = prev.map((i) =>
+            i.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
+          );
+        } else {
+          updated = [...prev, { ...product, quantity: 1 }];
+        }
+        saveCart(updated);
+        return updated;
+      });
+    },
+    [saveCart]
+  );
+
+  const removeFromCart = useCallback(
+    (productId: string) => {
+      setItems((prev) => {
+        const updated = prev.filter((i) => i.id !== productId);
+        saveCart(updated);
+        return updated;
+      });
+    },
+    [saveCart]
+  );
+
+  const updateQuantity = useCallback(
+    (productId: string, quantity: number) => {
+      setItems((prev) => {
+        let updated: CartItem[];
+        if (quantity <= 0) {
+          updated = prev.filter((i) => i.id !== productId);
+        } else {
+          updated = prev.map((i) =>
+            i.id === productId ? { ...i, quantity } : i
+          );
+        }
+        saveCart(updated);
+        return updated;
+      });
+    },
+    [saveCart]
+  );
+
+  const clearCart = useCallback(async () => {
+    setItems([]);
+    await AsyncStorage.removeItem(CART_KEY);
+  }, []);
+
+  const placeOrder = useCallback(
+    (address: string) => {
+      const sub = items.reduce((s, i) => s + i.price * i.quantity, 0);
+      const newOrder: Order = {
+        id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+        items: [...items],
+        total: sub + DELIVERY_FEE,
+        deliveryFee: DELIVERY_FEE,
+        status: "processing",
+        date: new Date().toISOString(),
+        address,
+        estimatedTime: "10-15 mins",
+      };
+      setOrders((prev) => {
+        const updated = [newOrder, ...prev];
+        saveOrders(updated);
+        return updated;
+      });
+      clearCart();
+    },
+    [items, clearCart, saveOrders]
+  );
+
+  const itemCount = items.reduce((s, i) => s + i.quantity, 0);
+  const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
+  const deliveryFee = items.length > 0 ? DELIVERY_FEE : 0;
+  const total = subtotal + deliveryFee;
+
+  return (
+    <CartContext.Provider
+      value={{
+        items,
+        orders,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+        placeOrder,
+        itemCount,
+        subtotal,
+        deliveryFee,
+        total,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart must be used within CartProvider");
+  return ctx;
+}

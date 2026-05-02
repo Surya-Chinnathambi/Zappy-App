@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Cc6-KridpipI-Dh7s0Ge5"
+uri = "file://artifacts/zappy/assets/images/icon.png"
+type = "image"
+title = "zappy app icon"
+
+[[generated]]
+id = "Hx_5Bg9DEnWca6OycQLpk"
+uri = "file://artifacts/zappy/assets/images/banner1.png"
+type = "image"
+title = "grocery banner"
+
+[[generated]]
+id = "10u7wHKJ24JzpsVyBPyps"
+uri = "file://artifacts/zappy/assets/images/banner2.png"
+type = "image"
+title = "dairy banner"
+
+[[generated]]
+id = "zGeuzkDigY1SuBnf5J9fR"
+uri = "file://artifacts/zappy/assets/images/banner3.png"
+type = "image"
+title = "snacks banner"
+
+[[generated]]
+id = "4Z2zKM4j_LcnRCX62fKhp"
+uri = "file://artifacts/zappy/assets/images/cat_fruits.png"
+type = "image"
+title = "fruits category"
+
+[[generated]]
+id = "tz_LUUCiS3jyVOkDdk8t8"
+uri = "file://artifacts/zappy/assets/images/cat_vegetables.png"
+type = "image"
+title = "vegetables category"
+
+[[generated]]
+id = "113NTn1XlR8y-JmKq5CY4"
+uri = "file://artifacts/zappy/assets/images/cat_dairy.png"
+type = "image"
+title = "dairy category"
+
+[[generated]]
+id = "NLpQ0OfunYbgGNqLyoqWi"
+uri = "file://artifacts/zappy/assets/images/cat_snacks.png"
+type = "image"
+title = "snacks category"
+
+[[generated]]
+id = "1vUQ9EKTHr5tIbZoGgtFa"
+uri = "file://artifacts/zappy/assets/images/cat_personal.png"
+type = "image"
+title = "personal care category"
+
+[[generated]]
+id = "7ZHNkogZ9oyUtg6Ku9mJd"
+uri = "file://artifacts/zappy/assets/images/cat_cleaning.png"
+type = "image"
+title = "cleaning category"

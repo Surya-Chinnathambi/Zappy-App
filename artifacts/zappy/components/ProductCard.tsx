@@ -1,0 +1,269 @@
+import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
+import React from "react";
+import {
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useCart } from "@/context/CartContext";
+import { Product } from "@/data/products";
+import { useColors } from "@/hooks/useColors";
+
+interface ProductCardProps {
+  product: Product;
+  onPress?: () => void;
+  horizontal?: boolean;
+}
+
+export function ProductCard({ product, onPress, horizontal }: ProductCardProps) {
+  const colors = useColors();
+  const { items, addToCart, updateQuantity } = useCart();
+  const cartItem = items.find((i) => i.id === product.id);
+  const quantity = cartItem?.quantity ?? 0;
+  const discount = Math.round(((product.mrp - product.price) / product.mrp) * 100);
+
+  const handleAdd = () => {
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    addToCart(product);
+  };
+
+  const handleIncrease = () => {
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    updateQuantity(product.id, quantity + 1);
+  };
+
+  const handleDecrease = () => {
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    updateQuantity(product.id, quantity - 1);
+  };
+
+  if (horizontal) {
+    return (
+      <Pressable
+        onPress={onPress}
+        style={[styles.hCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+      >
+        <Image source={{ uri: product.image }} style={styles.hImage} />
+        <View style={styles.hInfo}>
+          <Text style={[styles.hName, { color: colors.foreground }]} numberOfLines={2}>
+            {product.name}
+          </Text>
+          <Text style={[styles.unit, { color: colors.mutedForeground }]}>{product.unit}</Text>
+          <View style={styles.priceRow}>
+            <Text style={[styles.price, { color: colors.foreground }]}>₹{product.price}</Text>
+            {product.mrp > product.price && (
+              <Text style={[styles.mrp, { color: colors.mutedForeground }]}>₹{product.mrp}</Text>
+            )}
+          </View>
+        </View>
+        <View style={styles.hAction}>
+          {quantity === 0 ? (
+            <Pressable
+              onPress={handleAdd}
+              style={[styles.addBtn, { borderColor: colors.primary }]}
+            >
+              <Text style={[styles.addBtnText, { color: colors.primary }]}>ADD</Text>
+            </Pressable>
+          ) : (
+            <View style={[styles.qtyControl, { borderColor: colors.primary }]}>
+              <Pressable onPress={handleDecrease} style={styles.qtyBtn}>
+                <Feather name="minus" size={14} color={colors.primary} />
+              </Pressable>
+              <Text style={[styles.qtyText, { color: colors.primary }]}>{quantity}</Text>
+              <Pressable onPress={handleIncrease} style={styles.qtyBtn}>
+                <Feather name="plus" size={14} color={colors.primary} />
+              </Pressable>
+            </View>
+          )}
+        </View>
+      </Pressable>
+    );
+  }
+
+  return (
+    <Pressable
+      onPress={onPress}
+      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
+    >
+      {discount > 0 && (
+        <View style={[styles.discountBadge, { backgroundColor: colors.tagBg }]}>
+          <Text style={[styles.discountText, { color: colors.tagText }]}>{discount}% OFF</Text>
+        </View>
+      )}
+      {product.tag && (
+        <View style={[styles.tagBadge, { backgroundColor: colors.primary }]}>
+          <Text style={styles.tagBadgeText}>{product.tag.toUpperCase()}</Text>
+        </View>
+      )}
+      <Image source={{ uri: product.image }} style={styles.image} />
+      <View style={styles.info}>
+        <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={2}>
+          {product.name}
+        </Text>
+        <Text style={[styles.unit, { color: colors.mutedForeground }]}>{product.unit}</Text>
+        <View style={styles.bottomRow}>
+          <View>
+            <Text style={[styles.price, { color: colors.foreground }]}>₹{product.price}</Text>
+            {product.mrp > product.price && (
+              <Text style={[styles.mrp, { color: colors.mutedForeground }]}>₹{product.mrp}</Text>
+            )}
+          </View>
+          {quantity === 0 ? (
+            <Pressable
+              onPress={handleAdd}
+              style={[styles.addBtn, { borderColor: colors.primary }]}
+            >
+              <Text style={[styles.addBtnText, { color: colors.primary }]}>ADD</Text>
+            </Pressable>
+          ) : (
+            <View style={[styles.qtyControl, { borderColor: colors.primary }]}>
+              <Pressable onPress={handleDecrease} style={styles.qtyBtn}>
+                <Feather name="minus" size={12} color={colors.primary} />
+              </Pressable>
+              <Text style={[styles.qtyText, { color: colors.primary }]}>{quantity}</Text>
+              <Pressable onPress={handleIncrease} style={styles.qtyBtn}>
+                <Feather name="plus" size={12} color={colors.primary} />
+              </Pressable>
+            </View>
+          )}
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    width: 160,
+    borderRadius: 10,
+    borderWidth: 1,
+    padding: 10,
+    marginRight: 12,
+    position: "relative",
+    overflow: "hidden",
+  },
+  discountBadge: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    borderRadius: 4,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    zIndex: 1,
+  },
+  discountText: {
+    fontSize: 9,
+    fontFamily: "Inter_600SemiBold",
+  },
+  tagBadge: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    borderRadius: 4,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    zIndex: 1,
+  },
+  tagBadgeText: {
+    fontSize: 8,
+    color: "#fff",
+    fontFamily: "Inter_600SemiBold",
+  },
+  image: {
+    width: "100%",
+    height: 110,
+    borderRadius: 8,
+    backgroundColor: "#f5f5f5",
+  },
+  info: {
+    marginTop: 8,
+  },
+  name: {
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+    lineHeight: 18,
+    minHeight: 36,
+  },
+  unit: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    marginTop: 2,
+  },
+  bottomRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+    marginTop: 8,
+  },
+  priceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 4,
+  },
+  price: {
+    fontSize: 14,
+    fontFamily: "Inter_700Bold",
+  },
+  mrp: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    textDecorationLine: "line-through",
+  },
+  addBtn: {
+    borderWidth: 1.5,
+    borderRadius: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+  },
+  addBtnText: {
+    fontSize: 12,
+    fontFamily: "Inter_700Bold",
+  },
+  qtyControl: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1.5,
+    borderRadius: 6,
+    overflow: "hidden",
+  },
+  qtyBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+  },
+  qtyText: {
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    paddingHorizontal: 4,
+  },
+  hCard: {
+    flexDirection: "row",
+    borderRadius: 10,
+    borderWidth: 1,
+    padding: 12,
+    marginBottom: 10,
+    alignItems: "center",
+  },
+  hImage: {
+    width: 70,
+    height: 70,
+    borderRadius: 8,
+    backgroundColor: "#f5f5f5",
+  },
+  hInfo: {
+    flex: 1,
+    paddingHorizontal: 12,
+  },
+  hName: {
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+    lineHeight: 20,
+  },
+  hAction: {
+    alignItems: "center",
+  },
+});

@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Zappy"
+version = "1.0.0"
+id = "artifacts/zappy"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 18516
+
+[services.development]
+run = "pnpm --filter @workspace/zappy run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/zappy", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/zappy", "run", "serve" ]
+
+[services.env]
+PORT = "18516"
+BASE_PATH = "/"
