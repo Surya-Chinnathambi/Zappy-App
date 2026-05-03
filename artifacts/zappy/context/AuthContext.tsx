@@ -47,11 +47,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const me = await apiRequest<User>("GET", "/auth/me", undefined, savedToken);
             setUser(me);
             await AsyncStorage.setItem(USER_KEY, JSON.stringify(me));
-          } catch {
-            // Token expired — clear auth
-            await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
-            setToken(null);
-            setUser(null);
+          } catch (err) {
+            // Only clear auth for explicit token rejection (401/403).
+            // Network errors or server hiccups should NOT log the user out.
+            const msg = (err as Error)?.message ?? "";
+            const isAuthError =
+              msg === "Unauthorized" ||
+              msg === "Invalid token" ||
+              msg === "User not found" ||
+              msg.includes("401") ||
+              msg.includes("403");
+            if (isAuthError) {
+              await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
+              setToken(null);
+              setUser(null);
+            }
+            // else: transient network error — keep cached user logged in
           }
         }
       } catch {}

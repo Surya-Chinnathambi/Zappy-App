@@ -221,32 +221,34 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       if (token) {
         try {
+          // Only send product IDs + quantities — prices are verified server-side
           const orderItems = items.map((i) => ({
             id: Number(i.id),
-            name: i.name,
-            price: i.price,
             quantity: i.quantity,
-            unit: i.unit,
           }));
-          const result = await apiRequest<{ id: number; status: string; estimatedTime?: string }>(
+          const result = await apiRequest<{
+            id: number;
+            status: string;
+            estimatedTime?: string;
+            subtotal: string;
+            deliveryFee: string;
+            total: string;
+          }>(
             "POST",
             "/orders",
-            {
-              items: orderItems,
-              subtotal: sub,
-              deliveryFee: fee,
-              total: tot,
-              address,
-              estimatedTime: "10-15 mins",
-            },
+            { items: orderItems, address, estimatedTime: "10-15 mins" },
             token
           );
+          // Use server-calculated totals (not client-side)
+          const serverSub = parseFloat(result.subtotal) || sub;
+          const serverFee = parseFloat(result.deliveryFee) || fee;
+          const serverTot = parseFloat(result.total) || tot;
           const newOrder: Order = {
             id: String(result.id),
             items: [...items],
-            total: tot,
-            subtotal: sub,
-            deliveryFee: fee,
+            total: serverTot,
+            subtotal: serverSub,
+            deliveryFee: serverFee,
             discount: couponDiscount > 0 ? couponDiscount : undefined,
             status: result.status ?? "processing",
             date: new Date().toISOString(),
