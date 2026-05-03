@@ -30,7 +30,7 @@ const VALID_COUPONS: Record<string, { discount: number; label: string }> = {
 export default function CartScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { items, updateQuantity, placeOrder, subtotal, deliveryFee, total } = useCart();
+  const { items, updateQuantity, placeOrder, subtotal, deliveryFee, total, savedForLater, saveForLater, moveToCart, removeSavedItem } = useCart();
   const { user, token, isLoggedIn } = useAuth();
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [addressOverride, setAddressOverride] = useState<string | null>(null);
@@ -230,6 +230,24 @@ export default function CartScreen() {
               <Feather name="zap" size={14} color="#FBBF24" />
               <Text style={styles.etaBannerText}>Delivery in 10-15 minutes</Text>
             </View>
+
+            {/* Trust badges */}
+            <View style={[styles.trustRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              {[
+                { icon: "zap", title: "10 Min", sub: "Delivery" },
+                { icon: "package", title: "Safe", sub: "Packaging" },
+                { icon: "shield", title: "Quality", sub: "Guarantee" },
+                { icon: "refresh-cw", title: "Easy", sub: "Returns" },
+              ].map((b, i) => (
+                <View key={i} style={styles.trustItem}>
+                  <View style={[styles.trustIcon, { backgroundColor: colors.primary + "18" }]}>
+                    <Feather name={b.icon as any} size={15} color={colors.primary} />
+                  </View>
+                  <Text style={[styles.trustTitle, { color: colors.foreground }]}>{b.title}</Text>
+                  <Text style={[styles.trustSub, { color: colors.mutedForeground }]}>{b.sub}</Text>
+                </View>
+              ))}
+            </View>
           </>
         }
         renderItem={({ item }) => (
@@ -270,11 +288,51 @@ export default function CartScreen() {
                   <Feather name="plus" size={14} color={colors.primary} />
                 </Pressable>
               </View>
+              <Pressable
+                onPress={() => saveForLater(item.id)}
+                style={styles.saveForLaterBtn}
+              >
+                <Feather name="bookmark" size={11} color={colors.mutedForeground} />
+                <Text style={[styles.saveForLaterText, { color: colors.mutedForeground }]}>Save for later</Text>
+              </Pressable>
             </View>
           </View>
         )}
         ListFooterComponent={
           <>
+            {/* Saved for Later */}
+            {savedForLater.length > 0 && (
+              <View style={[styles.savedCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <View style={styles.savedHeader}>
+                  <Feather name="bookmark" size={16} color={colors.primary} />
+                  <Text style={[styles.savedTitle, { color: colors.foreground }]}>
+                    Saved for Later ({savedForLater.length})
+                  </Text>
+                </View>
+                {savedForLater.map((item) => (
+                  <View key={item.id} style={[styles.savedItem, { borderTopColor: colors.border }]}>
+                    <Image source={{ uri: item.image }} style={styles.savedImage} />
+                    <View style={styles.savedInfo}>
+                      <Text style={[styles.savedName, { color: colors.foreground }]} numberOfLines={2}>{item.name}</Text>
+                      <Text style={[styles.savedUnit, { color: colors.mutedForeground }]}>{item.unit}</Text>
+                      <Text style={[styles.savedPrice, { color: colors.foreground }]}>₹{item.price}</Text>
+                    </View>
+                    <View style={styles.savedActions}>
+                      <Pressable
+                        onPress={() => moveToCart(item.id)}
+                        style={[styles.moveToCartBtn, { borderColor: colors.primary }]}
+                      >
+                        <Text style={[styles.moveToCartText, { color: colors.primary }]}>Move to Cart</Text>
+                      </Pressable>
+                      <Pressable onPress={() => removeSavedItem(item.id)} style={styles.removeSavedBtn}>
+                        <Feather name="trash-2" size={14} color={colors.mutedForeground} />
+                      </Pressable>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
             {/* Coupon section */}
             <View style={[styles.couponCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <View style={styles.couponHeader}>
@@ -594,6 +652,26 @@ const styles = StyleSheet.create({
   saveBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   cancelBtn: { alignItems: "center", padding: 10 },
   cancelBtnText: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  trustRow: { flexDirection: "row", borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 10, justifyContent: "space-around" },
+  trustItem: { alignItems: "center", gap: 4, flex: 1 },
+  trustIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  trustTitle: { fontSize: 11, fontFamily: "Inter_700Bold", textAlign: "center" },
+  trustSub: { fontSize: 10, fontFamily: "Inter_400Regular", textAlign: "center" },
+  saveForLaterBtn: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 8, paddingVertical: 2 },
+  saveForLaterText: { fontSize: 11, fontFamily: "Inter_500Medium" },
+  savedCard: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 10 },
+  savedHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
+  savedTitle: { fontSize: 15, fontFamily: "Inter_700Bold" },
+  savedItem: { flexDirection: "row", alignItems: "center", paddingTop: 12, marginTop: 10, borderTopWidth: 1, gap: 10 },
+  savedImage: { width: 56, height: 56, borderRadius: 8, backgroundColor: "#f5f5f5" },
+  savedInfo: { flex: 1 },
+  savedName: { fontSize: 13, fontFamily: "Inter_500Medium", lineHeight: 18 },
+  savedUnit: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 1 },
+  savedPrice: { fontSize: 14, fontFamily: "Inter_700Bold", marginTop: 4 },
+  savedActions: { alignItems: "center", gap: 8 },
+  moveToCartBtn: { borderWidth: 1.5, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  moveToCartText: { fontSize: 11, fontFamily: "Inter_700Bold" },
+  removeSavedBtn: { padding: 4 },
   promptSheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 24, paddingBottom: 36, alignItems: "center" },
   promptIcon: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", marginBottom: 16 },
   promptTitle: { fontSize: 20, fontFamily: "Inter_700Bold", marginBottom: 8 },

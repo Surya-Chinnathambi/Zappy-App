@@ -18,7 +18,7 @@ import { BannerAdsCarousel, TileAdsRow } from "@/components/AdsCarousel";
 import { ProductCard } from "@/components/ProductCard";
 import { SearchBar } from "@/components/SearchBar";
 import { useCart } from "@/context/CartContext";
-import { useData, getFeaturedProducts, getOfferProducts } from "@/context/DataContext";
+import { useData, getFeaturedProducts, getOfferProducts, getTopPicksProducts } from "@/context/DataContext";
 import { useAuth } from "@/context/AuthContext";
 import { useRecentlyViewed } from "@/context/RecentlyViewedContext";
 import { useColors } from "@/hooks/useColors";
@@ -32,6 +32,7 @@ export default function HomeScreen() {
   const { recentlyViewed } = useRecentlyViewed();
   const featured = getFeaturedProducts(products);
   const offerProducts = getOfferProducts(products);
+  const topPicks = getTopPicksProducts(products);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -190,6 +191,28 @@ export default function HomeScreen() {
               <Feather name="arrow-right" size={14} color="#fff" />
             </View>
           </Pressable>
+
+          {/* Top Picks for You */}
+          {topPicks.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>💚 Top Picks for You</Text>
+                <Pressable onPress={() => router.push("/(tabs)/search")}>
+                  <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
+                </Pressable>
+              </View>
+              <FlatList
+                data={topPicks}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(p) => p.id}
+                renderItem={({ item }) => (
+                  <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
+                )}
+                contentContainerStyle={{ paddingRight: 16 }}
+              />
+            </View>
+          )}
 
           {/* Today's Deals */}
           {offerProducts.length > 0 && (

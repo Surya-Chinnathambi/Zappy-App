@@ -29,6 +29,7 @@ export interface Order {
 interface CartContextType {
   items: CartItem[];
   orders: Order[];
+  savedForLater: AppProduct[];
   addToCart: (product: AppProduct) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
@@ -36,6 +37,9 @@ interface CartContextType {
   placeOrder: (address: string, token: string | null, couponDiscount?: number) => Promise<void>;
   refreshOrders: (token: string) => Promise<void>;
   cancelOrder: (orderId: string, token: string | null) => Promise<void>;
+  saveForLater: (productId: string) => void;
+  moveToCart: (productId: string) => void;
+  removeSavedItem: (productId: string) => void;
   itemCount: number;
   subtotal: number;
   deliveryFee: number;
@@ -46,19 +50,23 @@ const CartContext = createContext<CartContextType | null>(null);
 
 const CART_KEY = "zappy_cart";
 const ORDERS_KEY = "zappy_orders";
+const SAVED_KEY = "zappy_saved_later";
 const DELIVERY_FEE = 19;
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [savedForLater, setSavedForLater] = useState<AppProduct[]>([]);
 
   useEffect(() => {
     (async () => {
       try {
         const cartData = await AsyncStorage.getItem(CART_KEY);
         const ordersData = await AsyncStorage.getItem(ORDERS_KEY);
+        const savedData = await AsyncStorage.getItem(SAVED_KEY);
         if (cartData) setItems(JSON.parse(cartData));
         if (ordersData) setOrders(JSON.parse(ordersData));
+        if (savedData) setSavedForLater(JSON.parse(savedData));
       } catch {}
     })();
   }, []);
@@ -69,6 +77,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const saveOrders = useCallback(async (newOrders: Order[]) => {
     await AsyncStorage.setItem(ORDERS_KEY, JSON.stringify(newOrders));
+  }, []);
+
+  const saveSaved = useCallback(async (saved: AppProduct[]) => {
+    await AsyncStorage.setItem(SAVED_KEY, JSON.stringify(saved));
   }, []);
 
   const addToCart = useCallback(
@@ -124,6 +136,51 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.removeItem(CART_KEY);
   }, []);
 
+  const saveForLater = useCallback(
+    (productId: string) => {
+      setItems((prevItems) => {
+        const item = prevItems.find((i) => i.id === productId);
+        if (!item) return prevItems;
+        const updatedCart = prevItems.filter((i) => i.id !== productId);
+        saveCart(updatedCart);
+        setSavedForLater((prevSaved) => {
+          const exists = prevSaved.find((p) => p.id === productId);
+          if (exists) return prevSaved;
+          const updatedSaved = [...prevSaved, item];
+          saveSaved(updatedSaved);
+          return updatedSaved;
+        });
+        return updatedCart;
+      });
+    },
+    [saveCart, saveSaved]
+  );
+
+  const moveToCart = useCallback(
+    (productId: string) => {
+      setSavedForLater((prevSaved) => {
+        const item = prevSaved.find((p) => p.id === productId);
+        if (!item) return prevSaved;
+        const updatedSaved = prevSaved.filter((p) => p.id !== productId);
+        saveSaved(updatedSaved);
+        addToCart(item);
+        return updatedSaved;
+      });
+    },
+    [saveSaved, addToCart]
+  );
+
+  const removeSavedItem = useCallback(
+    (productId: string) => {
+      setSavedForLater((prev) => {
+        const updated = prev.filter((p) => p.id !== productId);
+        saveSaved(updated);
+        return updated;
+      });
+    },
+    [saveSaved]
+  );
+
   const cancelOrder = useCallback(async (orderId: string, token: string | null) => {
     if (token) {
       try {
@@ -137,7 +194,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   }, [saveOrders]);
 
-  // Fetch orders from API when user is logged in
   const refreshOrders = useCallback(async (token: string) => {
     try {
       const apiOrders = await apiRequest<any[]>("GET", "/orders/mine", undefined, token);
@@ -205,11 +261,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           await clearCart();
           return;
         } catch {
-          // Fall through to local order
         }
       }
 
-      // Fallback: local order
       const newOrder: Order = {
         id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
         items: [...items],
@@ -242,6 +296,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       value={{
         items,
         orders,
+        savedForLater,
         addToCart,
         removeFromCart,
         updateQuantity,
@@ -249,6 +304,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         placeOrder,
         refreshOrders,
         cancelOrder,
+        saveForLater,
+        moveToCart,
+        removeSavedItem,
         itemCount,
         subtotal,
         deliveryFee,

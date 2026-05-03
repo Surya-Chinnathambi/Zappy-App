@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import {
   FlatList,
   Platform,
@@ -19,6 +19,7 @@ import { useColors } from "@/hooks/useColors";
 
 type SortKey = "relevance" | "price_asc" | "price_desc" | "discount";
 type BudgetKey = "all" | "under50" | "50to200" | "above200";
+
 const BUDGET_OPTIONS: { key: BudgetKey; label: string }[] = [
   { key: "all", label: "All" },
   { key: "under50", label: "Under ₹50" },
@@ -41,8 +42,23 @@ export default function SearchScreen() {
   const [sortKey, setSortKey] = useState<SortKey>("relevance");
   const [showSort, setShowSort] = useState(false);
   const [budgetKey, setBudgetKey] = useState<BudgetKey>("all");
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const { products, categories } = useData();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
+
+  const suggestions = useMemo(() => {
+    if (query.trim().length < 1) return [];
+    const q = query.toLowerCase();
+    const matchedProducts = products
+      .filter((p) => p.name.toLowerCase().includes(q))
+      .slice(0, 5)
+      .map((p) => ({ type: "product" as const, id: p.id, label: p.name, sub: p.unit }));
+    const matchedCats = categories
+      .filter((c) => c.name.toLowerCase().includes(q))
+      .slice(0, 2)
+      .map((c) => ({ type: "category" as const, id: c.id, label: c.name, sub: "Category" }));
+    return [...matchedCats, ...matchedProducts].slice(0, 7);
+  }, [query, products, categories]);
 
   const results = useMemo(() => {
     let list = query.trim() ? searchProducts(products, query) : products;
@@ -64,10 +80,67 @@ export default function SearchScreen() {
 
   const activeSort = SORT_OPTIONS.find((s) => s.key === sortKey)!;
 
+  const handleQueryChange = (text: string) => {
+    setQuery(text);
+    setShowSuggestions(text.trim().length > 0);
+  };
+
+  const applySuggestion = (item: { type: "product" | "category"; id: string; label: string }) => {
+    setShowSuggestions(false);
+    if (item.type === "category") {
+      setSelectedCategory(item.id);
+      setQuery("");
+    } else {
+      setQuery(item.label);
+    }
+  };
+
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-        <SearchBar value={query} onChangeText={setQuery} autoFocus={false} placeholder="Search vegetables, fruits, snacks..." />
+        <SearchBar
+          value={query}
+          onChangeText={handleQueryChange}
+          autoFocus={false}
+          placeholder="Search vegetables, fruits, snacks..."
+          onFocus={() => query.trim().length > 0 && setShowSuggestions(true)}
+        />
+
+        {/* Search suggestions dropdown */}
+        {showSuggestions && suggestions.length > 0 && (
+          <View style={[styles.suggestionsBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            {suggestions.map((item, idx) => (
+              <Pressable
+                key={`${item.type}-${item.id}`}
+                onPress={() => applySuggestion(item)}
+                style={[
+                  styles.suggestionRow,
+                  { borderBottomColor: colors.border },
+                  idx === suggestions.length - 1 && { borderBottomWidth: 0 },
+                ]}
+              >
+                <View style={[styles.suggestionIcon, { backgroundColor: item.type === "category" ? colors.primary + "15" : colors.muted }]}>
+                  <Feather
+                    name={item.type === "category" ? "grid" : "search"}
+                    size={13}
+                    color={item.type === "category" ? colors.primary : colors.mutedForeground}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.suggestionLabel, { color: colors.foreground }]}>{item.label}</Text>
+                  <Text style={[styles.suggestionSub, { color: colors.mutedForeground }]}>{item.sub}</Text>
+                </View>
+                <Feather name="arrow-up-left" size={14} color={colors.mutedForeground} />
+              </Pressable>
+            ))}
+            <Pressable
+              onPress={() => setShowSuggestions(false)}
+              style={[styles.suggestionDismiss, { borderTopColor: colors.border }]}
+            >
+              <Text style={[styles.suggestionDismissText, { color: colors.mutedForeground }]}>Show all results</Text>
+            </Pressable>
+          </View>
+        )}
 
         {/* Category filter chips */}
         {categories.length > 0 && (
@@ -177,19 +250,22 @@ export default function SearchScreen() {
           action={selectedCategory ? { label: "Clear Filter", onPress: () => setSelectedCategory(null) } : undefined}
         />
       ) : (
-        <FlatList
-          data={results}
-          keyExtractor={(p) => p.id}
-          numColumns={2}
-          contentContainerStyle={[styles.grid, { paddingBottom: Platform.OS === "web" ? 34 + 50 : insets.bottom + 80 }]}
-          columnWrapperStyle={styles.row}
-          showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => (
-            <View style={styles.cardWrap}>
-              <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
-            </View>
-          )}
-        />
+        <Pressable style={{ flex: 1 }} onPress={() => setShowSuggestions(false)}>
+          <FlatList
+            data={results}
+            keyExtractor={(p) => p.id}
+            numColumns={2}
+            contentContainerStyle={[styles.grid, { paddingBottom: Platform.OS === "web" ? 34 + 50 : insets.bottom + 80 }]}
+            columnWrapperStyle={styles.row}
+            showsVerticalScrollIndicator={false}
+            onScrollBeginDrag={() => setShowSuggestions(false)}
+            renderItem={({ item }) => (
+              <View style={styles.cardWrap}>
+                <ProductCard product={item} onPress={() => { setShowSuggestions(false); router.push(`/product/${item.id}`); }} />
+              </View>
+            )}
+          />
+        </Pressable>
       )}
     </View>
   );
@@ -197,7 +273,41 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingBottom: 8, borderBottomWidth: 1, gap: 8 },
+  header: { paddingHorizontal: 16, paddingBottom: 8, borderBottomWidth: 1, gap: 8, zIndex: 10 },
+  suggestionsBox: {
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: "hidden",
+    marginTop: -4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  suggestionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderBottomWidth: 1,
+  },
+  suggestionIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  suggestionLabel: { fontSize: 14, fontFamily: "Inter_500Medium" },
+  suggestionSub: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 1 },
+  suggestionDismiss: {
+    alignItems: "center",
+    paddingVertical: 10,
+    borderTopWidth: 1,
+  },
+  suggestionDismissText: { fontSize: 12, fontFamily: "Inter_500Medium" },
   chipRow: { paddingVertical: 4, gap: 8 },
   chip: { borderRadius: 20, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 6 },
   chipText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
