@@ -131,8 +131,8 @@ export default function CartScreen() {
   if (items.length === 0) {
     return (
       <View style={[styles.root, { backgroundColor: colors.background }]}>
-        <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-          <Text style={[styles.headerTitle, { color: colors.foreground }]}>My Cart</Text>
+        <View style={[styles.header, { paddingTop: topPad + 12 }]}>
+          <Text style={styles.headerTitle}>My Cart</Text>
         </View>
         <EmptyState
           icon="shopping-cart"
@@ -146,11 +146,13 @@ export default function CartScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>My Cart</Text>
-        <Text style={[styles.itemCount, { color: colors.mutedForeground }]}>
-          {items.length} item{items.length !== 1 ? "s" : ""}
-        </Text>
+      <View style={[styles.header, { paddingTop: topPad + 12 }]}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Text style={styles.headerTitle}>My Cart</Text>
+          <View style={styles.itemCountBadge}>
+            <Text style={styles.itemCount}>{items.length} item{items.length !== 1 ? "s" : ""}</Text>
+          </View>
+        </View>
       </View>
 
       <FlatList
@@ -566,9 +568,15 @@ export default function CartScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 2 },
-  headerTitle: { fontSize: 20, fontFamily: "Inter_700Bold" },
-  itemCount: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  header: {
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    backgroundColor: "#0C831F",
+    ...(Platform.OS === "web" ? { boxShadow: "0 2px 12px rgba(12,131,31,0.25)" } as any : { elevation: 6 }),
+  },
+  headerTitle: { fontSize: 22, fontFamily: "Inter_700Bold", color: "#fff" },
+  itemCountBadge: { backgroundColor: "rgba(255,255,255,0.22)", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5 },
+  itemCount: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#fff" },
   loginBanner: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 12, borderWidth: 1, padding: 12, marginBottom: 10 },
   loginBannerText: { flex: 1, fontSize: 13, fontFamily: "Inter_500Medium" },
   loginBannerBtn: { backgroundColor: "#EA580C", borderRadius: 6, paddingHorizontal: 12, paddingVertical: 5 },

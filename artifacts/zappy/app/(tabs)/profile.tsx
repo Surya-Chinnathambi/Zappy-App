@@ -209,13 +209,9 @@ export default function ProfileScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>{t("profile")}</Text>
-      </View>
-
       <ScrollView contentContainerStyle={{ paddingBottom: bottomPad + 90 }} showsVerticalScrollIndicator={false}>
-        {/* User card */}
-        <View style={[styles.userCard, { backgroundColor: colors.primary }]}>
+        {/* User card — extends to top of screen, replaces the plain header */}
+        <View style={[styles.userCard, { backgroundColor: colors.primary, paddingTop: topPad + 20 }]}>
           <View style={styles.avatar}>
             <Text style={[styles.avatarText, { color: colors.primary }]}>
               {isLoggedIn && user ? user.name[0].toUpperCase() : "G"}

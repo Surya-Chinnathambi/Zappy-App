@@ -97,7 +97,8 @@ export default function SearchScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+      <View style={[styles.header, { paddingTop: topPad + 12 }]}>
+        {/* Search bar on green background */}
         <SearchBar
           value={query}
           onChangeText={handleQueryChange}
@@ -142,20 +143,14 @@ export default function SearchScreen() {
           </View>
         )}
 
-        {/* Category filter chips */}
+        {/* Category filter chips — white/translucent on green header */}
         {categories.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
             <Pressable
               onPress={() => setSelectedCategory(null)}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: !selectedCategory ? colors.primary : colors.muted,
-                  borderColor: !selectedCategory ? colors.primary : colors.border,
-                },
-              ]}
+              style={[styles.chip, { backgroundColor: !selectedCategory ? "#fff" : "rgba(255,255,255,0.18)", borderColor: !selectedCategory ? "#fff" : "rgba(255,255,255,0.35)" }]}
             >
-              <Text style={[styles.chipText, { color: !selectedCategory ? "#fff" : colors.mutedForeground }]}>All</Text>
+              <Text style={[styles.chipText, { color: !selectedCategory ? "#0C831F" : "rgba(255,255,255,0.92)" }]}>All</Text>
             </Pressable>
             {categories.map((cat) => {
               const active = selectedCategory === cat.id;
@@ -163,15 +158,9 @@ export default function SearchScreen() {
                 <Pressable
                   key={cat.id}
                   onPress={() => setSelectedCategory(active ? null : cat.id)}
-                  style={[
-                    styles.chip,
-                    {
-                      backgroundColor: active ? colors.primary : colors.muted,
-                      borderColor: active ? colors.primary : colors.border,
-                    },
-                  ]}
+                  style={[styles.chip, { backgroundColor: active ? "#fff" : "rgba(255,255,255,0.18)", borderColor: active ? "#fff" : "rgba(255,255,255,0.35)" }]}
                 >
-                  <Text style={[styles.chipText, { color: active ? "#fff" : colors.mutedForeground }]}>
+                  <Text style={[styles.chipText, { color: active ? "#0C831F" : "rgba(255,255,255,0.92)" }]}>
                     {cat.name}
                   </Text>
                 </Pressable>
@@ -188,9 +177,9 @@ export default function SearchScreen() {
               <Pressable
                 key={opt.key}
                 onPress={() => setBudgetKey(opt.key)}
-                style={[styles.chip, { backgroundColor: active ? "#F97316" : colors.muted, borderColor: active ? "#F97316" : colors.border }]}
+                style={[styles.chip, { backgroundColor: active ? "#fff" : "rgba(255,255,255,0.18)", borderColor: active ? "#fff" : "rgba(255,255,255,0.35)" }]}
               >
-                <Text style={[styles.chipText, { color: active ? "#fff" : colors.mutedForeground }]}>{opt.label}</Text>
+                <Text style={[styles.chipText, { color: active ? "#F97316" : "rgba(255,255,255,0.92)" }]}>{opt.label}</Text>
               </Pressable>
             );
           })}
@@ -199,22 +188,20 @@ export default function SearchScreen() {
         {/* Sort + result count row */}
         <View style={styles.sortRow}>
           {(query.trim().length > 0 || selectedCategory) ? (
-            <Text style={[styles.resultCount, { color: colors.mutedForeground }]}>
+            <Text style={styles.resultCount}>
               {results.length} result{results.length !== 1 ? "s" : ""}
               {query.trim() ? ` for "${query}"` : ""}
             </Text>
           ) : (
-            <Text style={[styles.resultCount, { color: colors.mutedForeground }]}>
-              {results.length} products
-            </Text>
+            <Text style={styles.resultCount}>{results.length} products</Text>
           )}
           <Pressable
             onPress={() => setShowSort(!showSort)}
-            style={[styles.sortBtn, { backgroundColor: showSort ? colors.primary : colors.muted, borderColor: colors.border }]}
+            style={[styles.sortBtn, { backgroundColor: showSort ? "#fff" : "rgba(255,255,255,0.18)", borderColor: "rgba(255,255,255,0.35)" }]}
           >
-            <Feather name={activeSort.icon as any} size={13} color={showSort ? "#fff" : colors.foreground} />
-            <Text style={[styles.sortBtnText, { color: showSort ? "#fff" : colors.foreground }]}>{activeSort.label}</Text>
-            <Feather name="chevron-down" size={13} color={showSort ? "#fff" : colors.mutedForeground} />
+            <Feather name={activeSort.icon as any} size={13} color={showSort ? "#0C831F" : "#fff"} />
+            <Text style={[styles.sortBtnText, { color: showSort ? "#0C831F" : "#fff" }]}>{activeSort.label}</Text>
+            <Feather name="chevron-down" size={13} color={showSort ? "#0C831F" : "rgba(255,255,255,0.8)"} />
           </Pressable>
         </View>
 
@@ -273,7 +260,14 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingBottom: 8, borderBottomWidth: 1, gap: 8, zIndex: 10 },
+  header: {
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    gap: 8,
+    zIndex: 10,
+    backgroundColor: "#0C831F",
+    ...(Platform.OS === "web" ? { boxShadow: "0 2px 12px rgba(12,131,31,0.25)" } as any : { elevation: 6 }),
+  },
   suggestionsBox: {
     borderRadius: 12,
     borderWidth: 1,
@@ -312,7 +306,7 @@ const styles = StyleSheet.create({
   chip: { borderRadius: 20, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 6 },
   chipText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
   sortRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 4 },
-  resultCount: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  resultCount: { fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.85)" },
   sortBtn: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 20, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 6 },
   sortBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
   sortInline: { borderRadius: 12, borderWidth: 1, overflow: "hidden", marginBottom: 4 },

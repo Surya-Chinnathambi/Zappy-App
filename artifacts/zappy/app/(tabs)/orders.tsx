@@ -62,21 +62,21 @@ export default function OrdersScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+      <View style={[styles.header, { paddingTop: topPad + 12 }]}>
         <View style={styles.headerRow}>
           <View>
-            <Text style={[styles.headerTitle, { color: colors.foreground }]}>My Orders</Text>
+            <Text style={styles.headerTitle}>My Orders</Text>
             {orders.length > 0 && (
-              <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+              <Text style={styles.subtitle}>
                 {orders.length} order{orders.length !== 1 ? "s" : ""}
               </Text>
             )}
           </View>
           {isLoggedIn && (
-            <Pressable onPress={doRefresh} style={[styles.refreshBtn, { backgroundColor: colors.muted }]}>
+            <Pressable onPress={doRefresh} style={styles.refreshBtn}>
               {refreshing
-                ? <ActivityIndicator size="small" color={colors.primary} />
-                : <Feather name="refresh-cw" size={18} color={colors.primary} />
+                ? <ActivityIndicator size="small" color="#fff" />
+                : <Feather name="refresh-cw" size={18} color="#fff" />
               }
             </Pressable>
           )}
@@ -170,11 +170,23 @@ export default function OrdersScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
+  header: {
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    backgroundColor: "#0C831F",
+    ...(Platform.OS === "web" ? { boxShadow: "0 2px 12px rgba(12,131,31,0.25)" } as any : { elevation: 6 }),
+  },
   headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
-  headerTitle: { fontSize: 20, fontFamily: "Inter_700Bold" },
-  subtitle: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
-  refreshBtn: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  headerTitle: { fontSize: 22, fontFamily: "Inter_700Bold", color: "#fff" },
+  subtitle: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2, color: "rgba(255,255,255,0.8)" },
+  refreshBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.18)",
+  },
   activeBanner: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 10 },
   activeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#FBBF24" },
   activeBannerText: { flex: 1, color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold" },
