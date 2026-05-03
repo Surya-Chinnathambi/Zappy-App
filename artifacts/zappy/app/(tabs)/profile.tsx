@@ -20,6 +20,7 @@ import { useCart } from "@/context/CartContext";
 import { useColors } from "@/hooks/useColors";
 import { useLanguage } from "@/context/LanguageContext";
 import { Language } from "@/lib/i18n";
+import { useLoyalty, TIER_COLORS } from "@/context/LoyaltyContext";
 
 type LoginMode = "login" | "register";
 
@@ -31,6 +32,8 @@ export default function ProfileScreen() {
   const { user, isLoggedIn, login, register, logout, token, updateUser } = useAuth();
   const { orders } = useCart();
   const { language, setLanguage, t } = useLanguage();
+  const { coins, tier, tierProgress, nextTierCoins, nextTierName } = useLoyalty();
+  const tierColors = TIER_COLORS[tier];
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
@@ -263,6 +266,45 @@ export default function ProfileScreen() {
             </View>
           ))}
         </View>
+
+        {/* ── Zappy Coins Card ── */}
+        <Pressable
+          onPress={() => router.push("/zappy-coins" as any)}
+          style={[styles.coinsCard, { backgroundColor: tierColors.bg, borderColor: tierColors.border }]}
+        >
+          <View style={styles.coinsCardTop}>
+            <View style={[styles.coinsBadge, { backgroundColor: tierColors.border }]}>
+              <Text style={{ fontSize: 20 }}>🪙</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Text style={[styles.coinsAmount, { color: tierColors.text }]}>{coins} coins</Text>
+                <View style={[styles.tierPill, { backgroundColor: tierColors.text }]}>
+                  <Text style={styles.tierPillText}>{tier}</Text>
+                </View>
+              </View>
+              <Text style={[styles.coinsEarnRate, { color: tierColors.text + "aa" }]}>
+                Earn 1 coin per ₹10 spent
+              </Text>
+            </View>
+            <Feather name="chevron-right" size={16} color={tierColors.text} />
+          </View>
+          {tier !== "Platinum" && (
+            <>
+              <View style={[styles.progressTrack, { backgroundColor: tierColors.border + "50" }]}>
+                <View
+                  style={[styles.progressFill, {
+                    backgroundColor: tierColors.text,
+                    width: `${Math.round(tierProgress * 100)}%` as any,
+                  }]}
+                />
+              </View>
+              <Text style={[styles.progressLabel, { color: tierColors.text + "99" }]}>
+                {nextTierCoins - coins} more coins to reach {nextTierName}
+              </Text>
+            </>
+          )}
+        </Pressable>
 
         {/* Admin Panel section (only for admin/superadmin) */}
         {isAdmin && (
@@ -741,4 +783,32 @@ const styles = StyleSheet.create({
   langBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
   saveBtn: { borderRadius: 10, paddingVertical: 14, alignItems: "center", marginBottom: 8 },
   saveBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+
+  /* ── Zappy Coins ── */
+  coinsCard: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 16,
+  },
+  coinsCardTop: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
+  coinsBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  coinsAmount: { fontSize: 20, fontFamily: "Inter_700Bold" },
+  tierPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  tierPillText: { color: "#fff", fontSize: 10, fontFamily: "Inter_700Bold", textTransform: "uppercase" },
+  coinsEarnRate: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  progressTrack: { height: 6, borderRadius: 3, marginBottom: 6, overflow: "hidden" },
+  progressFill: { height: 6, borderRadius: 3 },
+  progressLabel: { fontSize: 11, fontFamily: "Inter_400Regular" },
 });

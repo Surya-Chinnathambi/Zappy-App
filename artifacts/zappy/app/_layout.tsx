@@ -20,6 +20,7 @@ import { DataProvider } from "@/context/DataContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { RecentlyViewedProvider } from "@/context/RecentlyViewedContext";
+import { LoyaltyProvider } from "@/context/LoyaltyContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -73,6 +74,14 @@ function RootLayoutNav() {
         name="privacy-policy"
         options={{ headerShown: false, presentation: "card" }}
       />
+      <Stack.Screen
+        name="smart-basket"
+        options={{ headerShown: false, presentation: "card" }}
+      />
+      <Stack.Screen
+        name="zappy-coins"
+        options={{ headerShown: false, presentation: "card" }}
+      />
     </Stack>
   );
 }
@@ -104,9 +113,11 @@ export default function RootLayout() {
                   <DataProvider>
                     <WishlistProvider>
                       <RecentlyViewedProvider>
-                        <CartProvider>
-                          <RootLayoutNav />
-                        </CartProvider>
+                        <LoyaltyProvider>
+                          <CartProvider>
+                            <RootLayoutNav />
+                          </CartProvider>
+                        </LoyaltyProvider>
                       </RecentlyViewedProvider>
                     </WishlistProvider>
                   </DataProvider>

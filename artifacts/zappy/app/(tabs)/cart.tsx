@@ -20,6 +20,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useColors } from "@/hooks/useColors";
+import { useLoyalty } from "@/context/LoyaltyContext";
 
 const VALID_COUPONS: Record<string, { discount: number; label: string }> = {
   ZAPPY20: { discount: 20, label: "20% off applied" },
@@ -32,6 +33,7 @@ export default function CartScreen() {
   const insets = useSafeAreaInsets();
   const { items, updateQuantity, placeOrder, subtotal, deliveryFee, total, savedForLater, saveForLater, moveToCart, removeSavedItem } = useCart();
   const { user, token, isLoggedIn } = useAuth();
+  const { coinsForAmount, awardCoins } = useLoyalty();
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [addressOverride, setAddressOverride] = useState<string | null>(null);
   const address = addressOverride ?? user?.address ?? "";
@@ -116,9 +118,13 @@ export default function CartScreen() {
     setPlacing(true);
     try {
       await placeOrder(address, token, discountAmount);
+      const earned = coinsForAmount(finalTotal);
+      if (earned > 0) await awardCoins(earned, `Order reward · ₹${finalTotal} spent`);
       Alert.alert(
         "Order Placed! 🎉",
-        "Your order will be delivered in 10-15 minutes.",
+        earned > 0
+          ? `Your order will be delivered in 10-15 minutes.\n🪙 You earned ${earned} Zappy Coins!`
+          : "Your order will be delivered in 10-15 minutes.",
         [{ text: "Track Order", onPress: () => router.push("/(tabs)/orders") }]
       );
     } catch {
@@ -447,6 +453,16 @@ export default function CartScreen() {
         }
       />
 
+      {/* Coins earned preview */}
+      {coinsForAmount(finalTotal) > 0 && (
+        <View style={[styles.coinsPreview, { backgroundColor: "#FEFCE8", borderTopColor: "#FEF08A" }]}>
+          <Text style={{ fontSize: 14 }}>🪙</Text>
+          <Text style={styles.coinsPreviewText}>
+            You'll earn <Text style={styles.coinsPreviewBold}>{coinsForAmount(finalTotal)} Zappy Coins</Text> on this order
+          </Text>
+        </View>
+      )}
+
       {/* Footer */}
       <View style={[styles.footer, { backgroundColor: colors.card, borderTopColor: colors.border, paddingBottom: bottomPad + 12 }]}>
         <View style={styles.footerTotal}>
@@ -640,6 +656,9 @@ const styles = StyleSheet.create({
   footerLabel: { fontSize: 12, fontFamily: "Inter_400Regular" },
   footerAmount: { fontSize: 18, fontFamily: "Inter_700Bold" },
   footerSaved: { fontSize: 11, fontFamily: "Inter_500Medium" },
+  coinsPreview: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderTopWidth: 1 },
+  coinsPreviewText: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#92400E", flex: 1 },
+  coinsPreviewBold: { fontFamily: "Inter_700Bold", color: "#92400E" },
   checkoutBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", borderRadius: 12, paddingVertical: 14, gap: 8 },
   checkoutText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },

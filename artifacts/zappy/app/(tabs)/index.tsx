@@ -22,6 +22,7 @@ import { useData, getFeaturedProducts, getOfferProducts, getTopPicksProducts } f
 import { useAuth } from "@/context/AuthContext";
 import { useRecentlyViewed } from "@/context/RecentlyViewedContext";
 import { useColors } from "@/hooks/useColors";
+import { useLoyalty, TIER_COLORS } from "@/context/LoyaltyContext";
 
 const PRIMARY = "#0C831F";
 
@@ -61,6 +62,8 @@ export default function HomeScreen() {
   const { user, isLoggedIn } = useAuth();
   const { products, categories, loading, error, refresh } = useData();
   const { recentlyViewed } = useRecentlyViewed();
+  const { coins, tier } = useLoyalty();
+  const tierColors = TIER_COLORS[tier];
   const featured = getFeaturedProducts(products);
   const offerProducts = getOfferProducts(products);
   const topPicks = getTopPicksProducts(products);
@@ -243,6 +246,65 @@ export default function HomeScreen() {
             <View style={styles.offersBannerBtn}>
               <Text style={styles.offersBannerBtnText}>View</Text>
               <Feather name="arrow-right" size={14} color="#fff" />
+            </View>
+          </Pressable>
+
+          {/* ── 🧺 Smart Baskets ── */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionTitleRow}>
+                <View style={[styles.titleAccent, { backgroundColor: "#D97706" }]} />
+                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🧺 Smart Baskets</Text>
+              </View>
+              <Pressable onPress={() => router.push("/smart-basket" as any)} style={styles.seeAllBtn}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Feather name="chevron-right" size={13} color={PRIMARY} />
+              </Pressable>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 8 }}>
+              {[
+                { id: "breakfast", name: "Breakfast Essentials", emoji: "🌅", tagline: "Start your day right", bg: "#FFF8E7", accent: "#D97706" },
+                { id: "fruits_veggies", name: "Fresh Farm Pack", emoji: "🥦", tagline: "Farm to your door", bg: "#F0FDF4", accent: "#16A34A" },
+                { id: "snacks", name: "Snack Attack", emoji: "🍟", tagline: "For munch moments", bg: "#FFF1F2", accent: "#E11D48" },
+                { id: "healthy", name: "Healthy Living", emoji: "🥗", tagline: "Nourish your body", bg: "#F0F9FF", accent: "#0284C7" },
+                { id: "family", name: "Family Staples", emoji: "👨‍👩‍👧‍👦", tagline: "Never run out", bg: "#FAF5FF", accent: "#7C3AED" },
+              ].map((b) => (
+                <Pressable
+                  key={b.id}
+                  onPress={() => router.push("/smart-basket" as any)}
+                  style={[styles.basketChip, { backgroundColor: b.bg, borderColor: b.accent + "40" }]}
+                >
+                  <Text style={styles.basketChipEmoji}>{b.emoji}</Text>
+                  <View>
+                    <Text style={[styles.basketChipName, { color: colors.foreground }]}>{b.name}</Text>
+                    <Text style={[styles.basketChipTagline, { color: b.accent }]}>{b.tagline}</Text>
+                  </View>
+                  <Feather name="chevron-right" size={14} color={b.accent} />
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+
+          {/* ── Zappy Coins Teaser ── */}
+          <Pressable
+            onPress={() => router.push("/zappy-coins" as any)}
+            style={[styles.coinsBanner, { backgroundColor: tierColors.bg, borderColor: tierColors.border }]}
+          >
+            <View style={[styles.coinsBannerLeft, { backgroundColor: tierColors.border + "60" }]}>
+              <Text style={{ fontSize: 28 }}>🪙</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.coinsBannerTitle, { color: tierColors.text }]}>
+                {isLoggedIn ? `${coins} Zappy Coins · ${tier}` : "Earn Zappy Coins"}
+              </Text>
+              <Text style={[styles.coinsBannerSub, { color: tierColors.text + "cc" }]}>
+                {isLoggedIn
+                  ? "Earn 1 coin per ₹10 spent · Unlock rewards"
+                  : "Login & earn coins on every order"}
+              </Text>
+            </View>
+            <View style={[styles.coinsBannerBtn, { backgroundColor: tierColors.text }]}>
+              <Text style={styles.coinsBannerBtnText}>View</Text>
             </View>
           </Pressable>
 
@@ -591,6 +653,47 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   seeMoreText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+
+  /* ── Smart Baskets chips ── */
+  basketChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    minWidth: 200,
+  },
+  basketChipEmoji: { fontSize: 28 },
+  basketChipName: { fontSize: 13, fontFamily: "Inter_700Bold", marginBottom: 2 },
+  basketChipTagline: { fontSize: 11, fontFamily: "Inter_400Regular" },
+
+  /* ── Zappy Coins banner ── */
+  coinsBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 14,
+    marginBottom: 24,
+  },
+  coinsBannerLeft: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  coinsBannerTitle: { fontSize: 14, fontFamily: "Inter_700Bold", marginBottom: 2 },
+  coinsBannerSub: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  coinsBannerBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  coinsBannerBtnText: { color: "#fff", fontSize: 12, fontFamily: "Inter_700Bold" },
 
   /* ── Cart floating bar ── */
   cartBar: {

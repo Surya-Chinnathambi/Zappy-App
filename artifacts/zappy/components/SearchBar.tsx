@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import React, { useRef, useState } from "react";
 import {
+  Alert,
   Animated,
   Platform,
   Pressable,
@@ -33,26 +34,89 @@ export function SearchBar({
 }: SearchBarProps) {
   const colors = useColors();
   const [focused, setFocused] = useState(false);
+  const [listening, setListening] = useState(false);
   const focusAnim = useRef(new Animated.Value(0)).current;
+  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const pulseLoop = useRef<Animated.CompositeAnimation | null>(null);
+  const recognitionRef = useRef<any>(null);
 
   const handleFocus = () => {
     setFocused(true);
-    Animated.timing(focusAnim, {
-      toValue: 1,
-      duration: 180,
-      useNativeDriver: false,
-    }).start();
+    Animated.timing(focusAnim, { toValue: 1, duration: 180, useNativeDriver: false }).start();
     onFocus?.();
   };
 
   const handleBlur = () => {
     setFocused(false);
-    Animated.timing(focusAnim, {
-      toValue: 0,
-      duration: 150,
-      useNativeDriver: false,
-    }).start();
+    Animated.timing(focusAnim, { toValue: 0, duration: 150, useNativeDriver: false }).start();
     onBlur?.();
+  };
+
+  const startPulse = () => {
+    pulseLoop.current = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, { toValue: 1.3, duration: 500, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
+      ])
+    );
+    pulseLoop.current.start();
+  };
+
+  const stopPulse = () => {
+    pulseLoop.current?.stop();
+    Animated.timing(pulseAnim, { toValue: 1, duration: 150, useNativeDriver: true }).start();
+  };
+
+  const handleVoiceSearch = () => {
+    if (Platform.OS !== "web") {
+      Alert.alert("Voice Search", "Voice search is available on the web version of Zappy.");
+      return;
+    }
+
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      Alert.alert("Not Supported", "Your browser does not support voice search. Try Chrome or Edge.");
+      return;
+    }
+
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      stopPulse();
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognitionRef.current = recognition;
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      setListening(true);
+      startPulse();
+    };
+
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      onChangeText(transcript);
+      setListening(false);
+      stopPulse();
+    };
+
+    recognition.onerror = () => {
+      setListening(false);
+      stopPulse();
+    };
+
+    recognition.onend = () => {
+      setListening(false);
+      stopPulse();
+    };
+
+    recognition.start();
   };
 
   const animatedBorderColor = focusAnim.interpolate({
@@ -74,13 +138,13 @@ export function SearchBar({
       style={[
         styles.container,
         {
-          borderColor: animatedBorderColor,
-          borderWidth: animatedBorderWidth,
+          borderColor: listening ? PRIMARY : animatedBorderColor,
+          borderWidth: listening ? 2.5 : animatedBorderWidth,
         },
         Platform.OS === "web" ? (webShadow as any) : undefined,
+        listening && { borderColor: "#EF4444" },
       ]}
     >
-      {/* Search icon — turns green on focus */}
       <View style={[styles.searchIconWrap, focused && styles.searchIconFocused]}>
         <Feather name="search" size={16} color={focused ? PRIMARY : "#888"} />
       </View>
@@ -89,8 +153,8 @@ export function SearchBar({
         style={[styles.input, { color: colors.foreground }]}
         value={value}
         onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={focused ? "#aaa" : "#bbb"}
+        placeholder={listening ? "Listening..." : placeholder}
+        placeholderTextColor={listening ? "#EF4444" : focused ? "#aaa" : "#bbb"}
         autoFocus={autoFocus}
         returnKeyType="search"
         autoCorrect={false}
@@ -99,7 +163,6 @@ export function SearchBar({
         onBlur={handleBlur}
       />
 
-      {/* Right action — clear when typing, mic when empty */}
       {value.length > 0 ? (
         <Pressable
           onPress={onClear || (() => onChangeText(""))}
@@ -111,10 +174,25 @@ export function SearchBar({
           </View>
         </Pressable>
       ) : (
-        <Pressable style={styles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <View style={[styles.micBtn, focused && styles.micBtnFocused]}>
-            <Feather name="mic" size={15} color={focused ? PRIMARY : "#aaa"} />
-          </View>
+        <Pressable
+          onPress={handleVoiceSearch}
+          style={styles.actionBtn}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Animated.View
+            style={[
+              styles.micBtn,
+              (focused || listening) && styles.micBtnFocused,
+              listening && { backgroundColor: "rgba(239,68,68,0.1)" },
+              { transform: [{ scale: listening ? pulseAnim : 1 }] },
+            ]}
+          >
+            <Feather
+              name="mic"
+              size={15}
+              color={listening ? "#EF4444" : focused ? PRIMARY : "#aaa"}
+            />
+          </Animated.View>
         </Pressable>
       )}
     </Animated.View>
