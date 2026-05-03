@@ -83,11 +83,15 @@ function ClassicTabLayout() {
         headerShown: false,
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : colors.background,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          elevation: 0,
-          height: isWeb ? 84 : 60,
+          backgroundColor: isIOS ? "transparent" : "#fff",
+          borderTopWidth: 0,
+          elevation: 12,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: -3 },
+          shadowOpacity: 0.06,
+          shadowRadius: 10,
+          height: isWeb ? 84 : 62,
+          ...(isWeb ? { boxShadow: "0 -2px 14px rgba(0,0,0,0.07)" } as any : {}),
         },
         tabBarBackground: () =>
           isIOS ? (

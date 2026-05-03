@@ -23,6 +23,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useRecentlyViewed } from "@/context/RecentlyViewedContext";
 import { useColors } from "@/hooks/useColors";
 
+const PRIMARY = "#0C831F";
+
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -39,8 +41,8 @@ export default function HomeScreen() {
   useEffect(() => {
     const pulse = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulseAnim, { toValue: 1.4, duration: 800, useNativeDriver: true }),
-        Animated.timing(pulseAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1.5, duration: 900, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1, duration: 900, useNativeDriver: true }),
       ])
     );
     pulse.start();
@@ -49,41 +51,51 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+      {/* ── Green Header (Blinkit/Zepto style) ── */}
+      <View style={[styles.header, { paddingTop: topPad + 10 }]}>
         <View style={styles.headerTop}>
+          {/* Location / delivery info */}
           <Pressable style={styles.locationRow} onPress={() => router.push("/(tabs)/profile")}>
-            <Feather name="map-pin" size={16} color={colors.primary} />
+            <Feather name="map-pin" size={16} color="rgba(255,255,255,0.85)" />
             <View style={styles.locationText}>
               <View style={styles.deliverRow}>
-                <Animated.View style={[styles.liveDot, { backgroundColor: colors.primary, transform: [{ scale: pulseAnim }] }]} />
-                <Text style={[styles.deliveryIn, { color: colors.foreground }]}>
-                  Delivery in <Text style={{ color: colors.primary, fontFamily: "Inter_700Bold" }}>10 minutes</Text>
+                <Animated.View style={[styles.liveDot, { transform: [{ scale: pulseAnim }] }]} />
+                <Text style={styles.deliveryIn}>
+                  Delivery in{" "}
+                  <Text style={styles.deliveryBold}>10 minutes</Text>
                 </Text>
               </View>
               <View style={styles.areaRow}>
-                <Text style={[styles.address, { color: user?.address ? colors.foreground : colors.mutedForeground }]} numberOfLines={1}>
-                  {user?.address ? user.address : isLoggedIn ? "Add delivery address" : "Set delivery location"}
+                <Text style={styles.address} numberOfLines={1}>
+                  {user?.address
+                    ? user.address
+                    : isLoggedIn
+                    ? "Add delivery address"
+                    : "Set delivery location"}
                 </Text>
-                <Feather name="chevron-down" size={12} color={colors.primary} />
+                <Feather name="chevron-down" size={12} color="rgba(255,255,255,0.7)" />
               </View>
             </View>
           </Pressable>
+
+          {/* Action icons */}
           <View style={styles.headerActions}>
             <Pressable
               onPress={() => router.push("/notifications")}
-              style={[styles.iconBtn, { backgroundColor: colors.muted }]}
+              style={styles.iconBtn}
             >
-              <Feather name="bell" size={18} color={colors.foreground} />
+              <Feather name="bell" size={18} color="#fff" />
             </Pressable>
             <Pressable
               onPress={() => router.push("/(tabs)/profile")}
-              style={[styles.iconBtn, { backgroundColor: colors.primary }]}
+              style={[styles.iconBtn, { backgroundColor: "rgba(255,255,255,0.25)" }]}
             >
               <Feather name="user" size={18} color="#fff" />
             </Pressable>
           </View>
         </View>
+
+        {/* Search bar — white on green */}
         <Pressable onPress={() => router.push("/(tabs)/search")}>
           <View pointerEvents="none">
             <SearchBar value="" onChangeText={() => {}} />
@@ -91,16 +103,17 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
+      {/* ── Body ── */}
       {loading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={PRIMARY} />
           <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>Loading products...</Text>
         </View>
       ) : error ? (
         <View style={styles.loadingContainer}>
           <Feather name="wifi-off" size={36} color={colors.mutedForeground} />
           <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>{error}</Text>
-          <Pressable onPress={refresh} style={[styles.retryBtn, { backgroundColor: colors.primary }]}>
+          <Pressable onPress={refresh} style={[styles.retryBtn, { backgroundColor: PRIMARY }]}>
             <Text style={styles.retryText}>Retry</Text>
           </Pressable>
         </View>
@@ -109,21 +122,25 @@ export default function HomeScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             styles.content,
-            { paddingBottom: itemCount > 0 ? 110 : (Platform.OS === "web" ? 34 : 20) + 70 },
+            { paddingBottom: itemCount > 0 ? 120 : (Platform.OS === "web" ? 34 : 20) + 70 },
           ]}
         >
-          {/* Section 1: Promotional Ads Carousel (banner type) */}
+          {/* Promotional Ads Carousel */}
           <View style={styles.section}>
             <BannerAdsCarousel />
           </View>
 
-          {/* Categories */}
+          {/* ── Shop by Category ── */}
           {categories.length > 0 && (
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Shop by Category</Text>
-                <Pressable onPress={() => router.push("/(tabs)/search")}>
-                  <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
+                <View style={styles.sectionTitleRow}>
+                  <View style={styles.titleAccent} />
+                  <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Shop by Category</Text>
+                </View>
+                <Pressable onPress={() => router.push("/(tabs)/search")} style={styles.seeAllBtn}>
+                  <Text style={styles.seeAllText}>See all</Text>
+                  <Feather name="chevron-right" size={13} color={PRIMARY} />
                 </Pressable>
               </View>
               <FlatList
@@ -134,32 +151,36 @@ export default function HomeScreen() {
                 renderItem={({ item }) => (
                   <Pressable
                     onPress={() => router.push(`/category/${item.id}`)}
-                    style={[styles.categoryCard, { backgroundColor: item.color + "25" }]}
+                    style={styles.categoryCard}
                   >
-                    {item.image ? (
-                      <Image source={item.image} style={styles.categoryImage} />
-                    ) : (
-                      <View style={[styles.categoryImage, { backgroundColor: item.color + "40", borderRadius: 12, alignItems: "center", justifyContent: "center" }]}>
-                        <Text style={{ fontSize: 28 }}>{item.name[0]}</Text>
-                      </View>
-                    )}
+                    <View style={[styles.categoryCircle, { backgroundColor: item.color + "22" }]}>
+                      {item.image ? (
+                        <Image source={item.image} style={styles.categoryImage} />
+                      ) : (
+                        <Text style={{ fontSize: 26 }}>{item.name[0]}</Text>
+                      )}
+                    </View>
                     <Text style={[styles.categoryName, { color: colors.foreground }]} numberOfLines={2}>
                       {item.name}
                     </Text>
                   </Pressable>
                 )}
-                contentContainerStyle={{ paddingRight: 16 }}
+                contentContainerStyle={{ paddingRight: 8 }}
               />
             </View>
           )}
 
-          {/* Bestsellers */}
+          {/* ── Bestsellers ── */}
           {featured.length > 0 && (
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🔥 Bestsellers</Text>
-                <Pressable onPress={() => router.push("/(tabs)/search")}>
-                  <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
+                <View style={styles.sectionTitleRow}>
+                  <View style={styles.titleAccent} />
+                  <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🔥 Bestsellers</Text>
+                </View>
+                <Pressable onPress={() => router.push("/(tabs)/search")} style={styles.seeAllBtn}>
+                  <Text style={styles.seeAllText}>See all</Text>
+                  <Feather name="chevron-right" size={13} color={PRIMARY} />
                 </Pressable>
               </View>
               <FlatList
@@ -170,35 +191,37 @@ export default function HomeScreen() {
                 renderItem={({ item }) => (
                   <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
                 )}
-                contentContainerStyle={{ paddingRight: 16 }}
+                contentContainerStyle={{ paddingRight: 8 }}
               />
             </View>
           )}
 
-          {/* Offers banner */}
+          {/* Coupons & Offers banner */}
           <Pressable
             onPress={() => router.push("/offers")}
-            style={[styles.offersBanner, { backgroundColor: "#FFF7ED", borderColor: "#FED7AA" }]}
+            style={styles.offersBanner}
           >
             <View>
-              <Text style={[styles.offersBannerTitle, { color: "#C2410C" }]}>🎁 Coupons & Offers</Text>
-              <Text style={[styles.offersBannerSub, { color: "#EA580C" }]}>
-                Save up to 30% on your order
-              </Text>
+              <Text style={styles.offersBannerTitle}>🎁 Coupons & Offers</Text>
+              <Text style={styles.offersBannerSub}>Save up to 30% on your order</Text>
             </View>
-            <View style={[styles.offersBannerBtn, { backgroundColor: "#F97316" }]}>
+            <View style={styles.offersBannerBtn}>
               <Text style={styles.offersBannerBtnText}>View</Text>
               <Feather name="arrow-right" size={14} color="#fff" />
             </View>
           </Pressable>
 
-          {/* Top Picks for You */}
+          {/* ── Top Picks for You ── */}
           {topPicks.length > 0 && (
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>💚 Top Picks for You</Text>
-                <Pressable onPress={() => router.push("/(tabs)/search")}>
-                  <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
+                <View style={styles.sectionTitleRow}>
+                  <View style={styles.titleAccent} />
+                  <Text style={[styles.sectionTitle, { color: colors.foreground }]}>💚 Top Picks for You</Text>
+                </View>
+                <Pressable onPress={() => router.push("/(tabs)/search")} style={styles.seeAllBtn}>
+                  <Text style={styles.seeAllText}>See all</Text>
+                  <Feather name="chevron-right" size={13} color={PRIMARY} />
                 </Pressable>
               </View>
               <FlatList
@@ -209,17 +232,19 @@ export default function HomeScreen() {
                 renderItem={({ item }) => (
                   <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
                 )}
-                contentContainerStyle={{ paddingRight: 16 }}
+                contentContainerStyle={{ paddingRight: 8 }}
               />
             </View>
           )}
 
-          {/* Today's Deals */}
+          {/* ── Today's Deals ── */}
           {offerProducts.length > 0 && (
             <View style={styles.section}>
-              <View style={[styles.offerHeader, { backgroundColor: colors.secondary }]}>
-                <Feather name="tag" size={16} color="#1a1a1a" />
-                <Text style={[styles.offerTitle, { color: colors.foreground }]}>Today's Deals</Text>
+              <View style={styles.sectionHeader}>
+                <View style={styles.sectionTitleRow}>
+                  <View style={[styles.titleAccent, { backgroundColor: "#F97316" }]} />
+                  <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🏷️ Today's Deals</Text>
+                </View>
               </View>
               <FlatList
                 data={offerProducts}
@@ -229,19 +254,19 @@ export default function HomeScreen() {
                 renderItem={({ item }) => (
                   <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
                 )}
-                contentContainerStyle={{ paddingRight: 16 }}
+                contentContainerStyle={{ paddingRight: 8 }}
               />
             </View>
           )}
 
-          {/* Recently Viewed */}
+          {/* ── Recently Viewed ── */}
           {recentlyViewed.length > 0 && (
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🕐 Recently Viewed</Text>
-                <Text style={[styles.productCount, { color: colors.mutedForeground }]}>
-                  {recentlyViewed.length} item{recentlyViewed.length !== 1 ? "s" : ""}
-                </Text>
+                <View style={styles.sectionTitleRow}>
+                  <View style={[styles.titleAccent, { backgroundColor: "#8B5CF6" }]} />
+                  <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🕐 Recently Viewed</Text>
+                </View>
               </View>
               <FlatList
                 data={recentlyViewed}
@@ -251,44 +276,50 @@ export default function HomeScreen() {
                 renderItem={({ item }) => (
                   <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
                 )}
-                contentContainerStyle={{ paddingRight: 16 }}
+                contentContainerStyle={{ paddingRight: 8 }}
               />
             </View>
           )}
 
-          {/* Section 2: Deal Tile Ads (tile type) */}
+          {/* ── Deals & Offers (Ad Tiles) ── */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🎯 Deals & Offers</Text>
+              <View style={styles.sectionTitleRow}>
+                <View style={[styles.titleAccent, { backgroundColor: "#EF4444" }]} />
+                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🎯 Deals & Offers</Text>
+              </View>
             </View>
             <TileAdsRow />
           </View>
 
-          {/* All products grid */}
+          {/* ── All Products Grid ── */}
           {products.length > 0 && (
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>All Products</Text>
+                <View style={styles.sectionTitleRow}>
+                  <View style={styles.titleAccent} />
+                  <Text style={[styles.sectionTitle, { color: colors.foreground }]}>All Products</Text>
+                </View>
                 <Text style={[styles.productCount, { color: colors.mutedForeground }]}>
                   {products.length} items
                 </Text>
               </View>
               <View style={styles.productsGrid}>
-                {products.slice(0, 6).map((item) => (
+                {products.filter((p) => p.inStock).slice(0, 6).map((item) => (
                   <View key={item.id} style={styles.gridItem}>
                     <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
                   </View>
                 ))}
               </View>
-              {products.length > 6 && (
+              {products.filter((p) => p.inStock).length > 6 && (
                 <Pressable
                   onPress={() => router.push("/(tabs)/search")}
-                  style={[styles.seeMoreBtn, { borderColor: colors.primary }]}
+                  style={[styles.seeMoreBtn, { borderColor: PRIMARY }]}
                 >
-                  <Text style={[styles.seeMoreText, { color: colors.primary }]}>
-                    See all {products.length} products
+                  <Text style={[styles.seeMoreText, { color: PRIMARY }]}>
+                    See all {products.filter((p) => p.inStock).length} products
                   </Text>
-                  <Feather name="arrow-right" size={14} color={colors.primary} />
+                  <Feather name="arrow-right" size={14} color={PRIMARY} />
                 </Pressable>
               )}
             </View>
@@ -296,19 +327,19 @@ export default function HomeScreen() {
         </ScrollView>
       )}
 
-      {/* Cart floating bar */}
+      {/* ── Cart floating bar ── */}
       {itemCount > 0 && (
         <Pressable
           onPress={() => router.push("/(tabs)/cart")}
           style={[
             styles.cartBar,
             {
-              backgroundColor: colors.primary,
-              bottom: (Platform.OS === "web" ? 34 : insets.bottom) + 62,
+              backgroundColor: PRIMARY,
+              bottom: (Platform.OS === "web" ? 34 : insets.bottom) + 64,
             },
           ]}
         >
-          <View style={[styles.cartCount, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
+          <View style={styles.cartCountBadge}>
             <Text style={styles.cartCountText}>{itemCount}</Text>
           </View>
           <Text style={styles.cartBarText}>View Cart</Text>
@@ -322,44 +353,148 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 10 },
+
+  /* ── Header ── */
+  header: {
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    backgroundColor: PRIMARY,
+    gap: 12,
+    ...(Platform.OS === "web"
+      ? { boxShadow: "0 2px 12px rgba(12,131,31,0.25)" } as any
+      : { elevation: 6, shadowColor: PRIMARY, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 8 }),
+  },
   headerTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  locationRow: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1 },
+  locationRow: { flexDirection: "row", alignItems: "center", gap: 8, flex: 1 },
   locationText: { flex: 1 },
-  deliverRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  liveDot: { width: 7, height: 7, borderRadius: 3.5 },
-  deliveryIn: { fontSize: 14, fontFamily: "Inter_500Medium" },
-  areaRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 1 },
-  address: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  deliverRow: { flexDirection: "row", alignItems: "center", gap: 7 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#FBBF24" },
+  deliveryIn: { fontSize: 14, fontFamily: "Inter_500Medium", color: "#fff" },
+  deliveryBold: { fontFamily: "Inter_700Bold", color: "#FBBF24" },
+  areaRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
+  address: { fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.82)" },
   headerActions: { flexDirection: "row", gap: 8 },
-  iconBtn: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  iconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.18)",
+  },
+
+  /* ── Loading / Error ── */
   loadingContainer: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
   loadingText: { fontSize: 14, fontFamily: "Inter_400Regular" },
   retryBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 10 },
   retryText: { color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  content: { paddingHorizontal: 16, paddingTop: 16, gap: 4 },
-  section: { marginBottom: 20 },
-  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
+
+  /* ── Content ── */
+  content: { paddingHorizontal: 16, paddingTop: 20, gap: 4 },
+  section: { marginBottom: 24 },
+
+  /* ── Section header ── */
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  sectionTitleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  titleAccent: {
+    width: 4,
+    height: 20,
+    borderRadius: 2,
+    backgroundColor: PRIMARY,
+  },
   sectionTitle: { fontSize: 17, fontFamily: "Inter_700Bold" },
-  seeAll: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  seeAllBtn: { flexDirection: "row", alignItems: "center", gap: 2 },
+  seeAllText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: PRIMARY },
   productCount: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  categoryCard: { width: 90, alignItems: "center", borderRadius: 14, padding: 10, marginRight: 10 },
-  categoryImage: { width: 56, height: 56, borderRadius: 12 },
-  categoryName: { fontSize: 11, fontFamily: "Inter_500Medium", textAlign: "center", marginTop: 6, lineHeight: 15 },
-  offersBanner: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 14, borderWidth: 1, padding: 14, marginBottom: 20 },
-  offersBannerTitle: { fontSize: 15, fontFamily: "Inter_700Bold", marginBottom: 2 },
-  offersBannerSub: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  offersBannerBtn: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
-  offersBannerBtnText: { color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  offerHeader: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 12, alignSelf: "flex-start" },
-  offerTitle: { fontSize: 14, fontFamily: "Inter_700Bold" },
+
+  /* ── Categories ── */
+  categoryCard: { width: 76, alignItems: "center", marginRight: 12 },
+  categoryCircle: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  categoryImage: { width: 62, height: 62, borderRadius: 31 },
+  categoryName: {
+    fontSize: 11,
+    fontFamily: "Inter_600SemiBold",
+    textAlign: "center",
+    marginTop: 7,
+    lineHeight: 15,
+  },
+
+  /* ── Offers banner ── */
+  offersBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 24,
+    backgroundColor: "#FFF7ED",
+    borderWidth: 1,
+    borderColor: "#FED7AA",
+  },
+  offersBannerTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#C2410C", marginBottom: 2 },
+  offersBannerSub: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#EA580C" },
+  offersBannerBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "#F97316",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  offersBannerBtnText: { color: "#fff", fontSize: 13, fontFamily: "Inter_700Bold" },
+
+  /* ── Products grid ── */
   productsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   gridItem: { width: "47%" },
-  seeMoreBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderWidth: 1.5, borderRadius: 10, paddingVertical: 12, marginTop: 8 },
+  seeMoreBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderWidth: 1.5,
+    borderRadius: 12,
+    paddingVertical: 13,
+    marginTop: 10,
+  },
   seeMoreText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  cartBar: { position: "absolute", left: 16, right: 16, borderRadius: 14, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingVertical: 13, gap: 10, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 8 },
-  cartCount: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+
+  /* ── Cart floating bar ── */
+  cartBar: {
+    position: "absolute",
+    left: 16,
+    right: 16,
+    borderRadius: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 10,
+    ...(Platform.OS === "web"
+      ? { boxShadow: "0 4px 20px rgba(12,131,31,0.4)" } as any
+      : { elevation: 10, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 10 }),
+  },
+  cartCountBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   cartCountText: { color: "#fff", fontSize: 12, fontFamily: "Inter_700Bold" },
-  cartBarText: { flex: 1, color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  cartBarTotal: { color: "#fff", fontSize: 14, fontFamily: "Inter_700Bold" },
+  cartBarText: { flex: 1, color: "#fff", fontSize: 14, fontFamily: "Inter_700Bold" },
+  cartBarTotal: { color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" },
 });

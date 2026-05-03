@@ -24,9 +24,18 @@ function getCardRating(productId: string) {
   const c0 = productId.charCodeAt(0) || 65;
   const c1 = productId.charCodeAt(productId.length - 1) || 50;
   const rating = 3.8 + ((c0 % 12) * 0.1);
-  const count = 120 + c1 * 13;
-  return { rating: Math.min(4.9, Math.round(rating * 10) / 10), count };
+  return { rating: Math.min(4.9, Math.round(rating * 10) / 10) };
 }
+
+const CARD_SHADOW = Platform.OS === "web"
+  ? { boxShadow: "0 2px 12px rgba(0,0,0,0.09)" } as any
+  : {
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 10,
+      elevation: 3,
+    };
 
 export function ProductCard({ product, onPress, horizontal }: ProductCardProps) {
   const colors = useColors();
@@ -67,52 +76,48 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
     return (
       <Pressable
         onPress={onPress}
-        style={[styles.hCard, { backgroundColor: colors.card, borderColor: colors.border, opacity: outOfStock ? 0.6 : 1 }]}
+        style={[styles.hCard, CARD_SHADOW, { backgroundColor: colors.card, opacity: outOfStock ? 0.65 : 1 }]}
       >
         <View style={styles.hImageWrap}>
-          <Image source={{ uri: product.image }} style={styles.hImage} />
+          <Image source={{ uri: product.image }} style={styles.hImage} resizeMode="cover" />
           {discount > 0 && !outOfStock && (
-            <View style={[styles.hDiscBadge, { backgroundColor: colors.tagBg }]}>
-              <Text style={[styles.hDiscText, { color: colors.tagText }]}>{discount}%{"\n"}OFF</Text>
+            <View style={styles.hDiscBadge}>
+              <Text style={styles.hDiscText}>{discount}%{"\n"}OFF</Text>
             </View>
           )}
         </View>
         <View style={styles.hInfo}>
-          <Text style={[styles.hName, { color: colors.foreground }]} numberOfLines={2}>
-            {product.name}
-          </Text>
-          <Text style={[styles.unit, { color: colors.mutedForeground }]}>{product.unit}</Text>
-          {/* Rating pill */}
           <View style={styles.ratingPill}>
             <Text style={styles.ratingText}>{rating.toFixed(1)} ★</Text>
           </View>
-          <View style={styles.priceRow}>
-            <Text style={[styles.price, { color: colors.foreground }]}>₹{product.price}</Text>
+          <Text style={[styles.hName, { color: colors.foreground }]} numberOfLines={2}>
+            {product.name}
+          </Text>
+          <Text style={[styles.hUnit, { color: colors.mutedForeground }]}>{product.unit}</Text>
+          <View style={styles.hPriceRow}>
+            <Text style={[styles.hPrice, { color: colors.foreground }]}>₹{product.price}</Text>
             {product.mrp > product.price && (
-              <Text style={[styles.mrp, { color: colors.mutedForeground }]}>₹{product.mrp}</Text>
+              <Text style={[styles.hMrp, { color: colors.mutedForeground }]}>₹{product.mrp}</Text>
             )}
           </View>
         </View>
         <View style={styles.hAction}>
           {outOfStock ? (
-            <View style={[styles.oosBadgeH, { backgroundColor: "#F3F4F6", borderColor: "#D1D5DB" }]}>
-              <Text style={styles.oosText}>Out of{"\n"}Stock</Text>
+            <View style={[styles.oosBtn, { backgroundColor: "#FEE2E2", borderColor: "#FECACA" }]}>
+              <Text style={styles.oosBtnText}>Notify</Text>
             </View>
           ) : quantity === 0 ? (
-            <Pressable
-              onPress={handleAdd}
-              style={[styles.addBtn, { borderColor: colors.primary }]}
-            >
-              <Text style={[styles.addBtnText, { color: colors.primary }]}>ADD</Text>
+            <Pressable onPress={handleAdd} style={[styles.addBtn, { backgroundColor: colors.primary }]}>
+              <Text style={styles.addBtnText}>ADD</Text>
             </Pressable>
           ) : (
             <View style={[styles.qtyControl, { borderColor: colors.primary }]}>
               <Pressable onPress={handleDecrease} style={styles.qtyBtn}>
-                <Feather name="minus" size={14} color={colors.primary} />
+                <Feather name="minus" size={13} color={colors.primary} />
               </Pressable>
               <Text style={[styles.qtyText, { color: colors.primary }]}>{quantity}</Text>
               <Pressable onPress={handleIncrease} style={styles.qtyBtn}>
-                <Feather name="plus" size={14} color={colors.primary} />
+                <Feather name="plus" size={13} color={colors.primary} />
               </Pressable>
             </View>
           )}
@@ -124,36 +129,38 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, opacity: outOfStock ? 0.65 : 1 }]}
+      style={[styles.card, CARD_SHADOW, { backgroundColor: colors.card, opacity: outOfStock ? 0.65 : 1 }]}
     >
-      {outOfStock && (
-        <View style={styles.oosOverlay}>
-          <View style={styles.oosBadge}>
-            <Text style={styles.oosBadgeText}>Out of Stock</Text>
+      {/* Image area */}
+      <View style={styles.imageWrap}>
+        <Image source={{ uri: product.image }} style={styles.image} resizeMode="cover" />
+        {outOfStock && (
+          <View style={styles.oosOverlay}>
+            <Text style={styles.oosOverlayText}>Out of Stock</Text>
           </View>
-        </View>
-      )}
-      {!outOfStock && discount > 0 && (
-        <View style={[styles.discountBadge, { backgroundColor: colors.tagBg }]}>
-          <Text style={[styles.discountText, { color: colors.tagText }]}>{discount}% OFF</Text>
-        </View>
-      )}
-      {!outOfStock && product.tag && (
-        <View style={[styles.tagBadge, { backgroundColor: colors.primary }]}>
-          <Text style={styles.tagBadgeText}>{product.tag.toUpperCase()}</Text>
-        </View>
-      )}
-      {/* Wishlist heart */}
-      <Pressable onPress={handleWishlist} style={styles.heartBtn} hitSlop={8}>
-        <Feather
-          name="heart"
-          size={14}
-          color={wishlisted ? "#EF4444" : colors.mutedForeground}
-        />
-      </Pressable>
-      <Image source={{ uri: product.image }} style={styles.image} />
+        )}
+        {!outOfStock && discount > 0 && (
+          <View style={styles.discountBadge}>
+            <Text style={styles.discountText}>{discount}% OFF</Text>
+          </View>
+        )}
+        {!outOfStock && product.tag === "bestseller" && (
+          <View style={styles.tagBadge}>
+            <Text style={styles.tagBadgeText}>★ BEST</Text>
+          </View>
+        )}
+        {/* Wishlist heart */}
+        <Pressable onPress={handleWishlist} style={styles.heartBtn} hitSlop={10}>
+          <Feather
+            name={wishlisted ? "heart" : "heart"}
+            size={14}
+            color={wishlisted ? "#EF4444" : "#fff"}
+          />
+        </Pressable>
+      </View>
+
+      {/* Info area */}
       <View style={styles.info}>
-        {/* Rating pill */}
         <View style={styles.ratingPill}>
           <Text style={styles.ratingText}>{rating.toFixed(1)} ★</Text>
         </View>
@@ -169,24 +176,21 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
             )}
           </View>
           {outOfStock ? (
-            <View style={[styles.oosBtn, { backgroundColor: "#F3F4F6", borderColor: "#D1D5DB" }]}>
+            <View style={[styles.oosBtn, { backgroundColor: "#FEE2E2", borderColor: "#FECACA" }]}>
               <Text style={styles.oosBtnText}>Notify</Text>
             </View>
           ) : quantity === 0 ? (
-            <Pressable
-              onPress={handleAdd}
-              style={[styles.addBtn, { borderColor: colors.primary }]}
-            >
-              <Text style={[styles.addBtnText, { color: colors.primary }]}>ADD</Text>
+            <Pressable onPress={handleAdd} style={[styles.addBtn, { backgroundColor: colors.primary }]}>
+              <Text style={styles.addBtnText}>ADD</Text>
             </Pressable>
           ) : (
             <View style={[styles.qtyControl, { borderColor: colors.primary }]}>
               <Pressable onPress={handleDecrease} style={styles.qtyBtn}>
-                <Feather name="minus" size={12} color={colors.primary} />
+                <Feather name="minus" size={11} color={colors.primary} />
               </Pressable>
               <Text style={[styles.qtyText, { color: colors.primary }]}>{quantity}</Text>
               <Pressable onPress={handleIncrease} style={styles.qtyBtn}>
-                <Feather name="plus" size={12} color={colors.primary} />
+                <Feather name="plus" size={11} color={colors.primary} />
               </Pressable>
             </View>
           )}
@@ -198,79 +202,116 @@ export function ProductCard({ product, onPress, horizontal }: ProductCardProps) 
 
 const styles = StyleSheet.create({
   card: {
-    width: 160,
-    borderRadius: 10,
-    borderWidth: 1,
-    padding: 10,
+    width: 162,
+    borderRadius: 14,
     marginRight: 12,
-    position: "relative",
     overflow: "hidden",
   },
-  discountBadge: {
-    position: "absolute",
-    top: 8,
-    left: 8,
-    borderRadius: 4,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    zIndex: 1,
+  imageWrap: {
+    width: "100%",
+    height: 128,
+    position: "relative",
+    backgroundColor: "#F8F8F8",
   },
-  discountText: { fontSize: 9, fontFamily: "Inter_600SemiBold" },
-  tagBadge: {
-    position: "absolute",
-    top: 8,
-    right: 32,
-    borderRadius: 4,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    zIndex: 1,
+  image: {
+    width: "100%",
+    height: "100%",
   },
-  tagBadgeText: { fontSize: 8, color: "#fff", fontFamily: "Inter_600SemiBold" },
-  heartBtn: {
+  oosOverlay: {
     position: "absolute",
-    top: 8,
-    right: 8,
-    zIndex: 2,
-    width: 22,
-    height: 22,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.45)",
     alignItems: "center",
     justifyContent: "center",
   },
-  image: { width: "100%", height: 110, borderRadius: 8, backgroundColor: "#f5f5f5" },
-  info: { marginTop: 6 },
+  oosOverlayText: {
+    color: "#fff",
+    fontSize: 12,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.3,
+  },
+  discountBadge: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    backgroundColor: "#E02020",
+    borderBottomRightRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+  },
+  discountText: { fontSize: 9, color: "#fff", fontFamily: "Inter_700Bold" },
+  tagBadge: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: "#0C831F",
+    paddingVertical: 3,
+    alignItems: "center",
+  },
+  tagBadgeText: { fontSize: 9, color: "#fff", fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  heartBtn: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: "rgba(0,0,0,0.28)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  info: { paddingHorizontal: 10, paddingBottom: 10, paddingTop: 8 },
   ratingPill: {
     backgroundColor: "#16A34A",
     borderRadius: 4,
     paddingHorizontal: 5,
     paddingVertical: 2,
     alignSelf: "flex-start",
-    marginBottom: 4,
+    marginBottom: 5,
   },
   ratingText: { color: "#fff", fontSize: 9, fontFamily: "Inter_700Bold" },
-  name: { fontSize: 13, fontFamily: "Inter_500Medium", lineHeight: 18, minHeight: 36 },
+  name: { fontSize: 13, fontFamily: "Inter_600SemiBold", lineHeight: 18, minHeight: 36 },
   unit: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
-  bottomRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 8 },
-  priceRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
-  price: { fontSize: 14, fontFamily: "Inter_700Bold" },
-  mrp: { fontSize: 11, fontFamily: "Inter_400Regular", textDecorationLine: "line-through" },
-  addBtn: { borderWidth: 1.5, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 5 },
-  addBtnText: { fontSize: 12, fontFamily: "Inter_700Bold" },
-  qtyControl: { flexDirection: "row", alignItems: "center", borderWidth: 1.5, borderRadius: 6, overflow: "hidden" },
-  qtyBtn: { paddingHorizontal: 8, paddingVertical: 5 },
+  bottomRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 8 },
+  price: { fontSize: 15, fontFamily: "Inter_700Bold" },
+  mrp: { fontSize: 11, fontFamily: "Inter_400Regular", textDecorationLine: "line-through", marginTop: 1 },
+  addBtn: { borderRadius: 8, paddingHorizontal: 14, paddingVertical: 7 },
+  addBtnText: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#fff" },
+  qtyControl: { flexDirection: "row", alignItems: "center", borderWidth: 1.5, borderRadius: 8, overflow: "hidden" },
+  qtyBtn: { paddingHorizontal: 8, paddingVertical: 6 },
   qtyText: { fontSize: 13, fontFamily: "Inter_700Bold", paddingHorizontal: 4 },
-  hCard: { flexDirection: "row", borderRadius: 10, borderWidth: 1, padding: 12, marginBottom: 10, alignItems: "center" },
-  hImageWrap: { position: "relative" },
-  hImage: { width: 70, height: 70, borderRadius: 8, backgroundColor: "#f5f5f5" },
-  hDiscBadge: { position: "absolute", bottom: 0, left: 0, borderRadius: 4, paddingHorizontal: 4, paddingVertical: 2 },
-  hDiscText: { fontSize: 8, fontFamily: "Inter_700Bold", textAlign: "center" },
-  hInfo: { flex: 1, paddingHorizontal: 12 },
-  hName: { fontSize: 14, fontFamily: "Inter_500Medium", lineHeight: 20 },
+  oosBtn: { borderRadius: 8, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 6 },
+  oosBtnText: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "#EF4444" },
+
+  hCard: {
+    flexDirection: "row",
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 10,
+    alignItems: "center",
+    gap: 12,
+  },
+  hImageWrap: { position: "relative", borderRadius: 10, overflow: "hidden" },
+  hImage: { width: 72, height: 72, backgroundColor: "#F8F8F8" },
+  hDiscBadge: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    backgroundColor: "#E02020",
+    borderTopRightRadius: 8,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+  },
+  hDiscText: { fontSize: 8, color: "#fff", fontFamily: "Inter_700Bold", textAlign: "center" },
+  hInfo: { flex: 1 },
+  hName: { fontSize: 14, fontFamily: "Inter_600SemiBold", lineHeight: 20, marginBottom: 2 },
+  hUnit: { fontSize: 11, fontFamily: "Inter_400Regular", marginBottom: 4 },
+  hPriceRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  hPrice: { fontSize: 15, fontFamily: "Inter_700Bold" },
+  hMrp: { fontSize: 11, fontFamily: "Inter_400Regular", textDecorationLine: "line-through" },
   hAction: { alignItems: "center" },
-  oosOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 2, alignItems: "center", justifyContent: "flex-start", paddingTop: 8 },
-  oosBadge: { backgroundColor: "rgba(0,0,0,0.65)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
-  oosBadgeText: { color: "#fff", fontSize: 10, fontFamily: "Inter_700Bold" },
-  oosBadgeH: { borderRadius: 6, borderWidth: 1, paddingHorizontal: 6, paddingVertical: 5, alignItems: "center" },
-  oosText: { fontSize: 9, fontFamily: "Inter_600SemiBold", color: "#6B7280", textAlign: "center" },
-  oosBtn: { borderRadius: 6, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 5 },
-  oosBtnText: { fontSize: 10, fontFamily: "Inter_600SemiBold", color: "#6B7280" },
 });
