@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -25,6 +25,35 @@ import { useColors } from "@/hooks/useColors";
 
 const PRIMARY = "#0C831F";
 
+function FlashSaleTimer() {
+  const endMs = useRef(Date.now() + 5 * 3600000 + 23 * 60000 + 47000).current;
+  const [rem, setRem] = useState(endMs - Date.now());
+  useEffect(() => {
+    const t = setInterval(() => {
+      const r = endMs - Date.now();
+      if (r <= 0) { clearInterval(t); setRem(0); return; }
+      setRem(r);
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+  const h = Math.floor(rem / 3600000);
+  const m = Math.floor((rem % 3600000) / 60000);
+  const s = Math.floor((rem % 60000) / 1000);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+      {[h, m, s].map((v, i) => (
+        <React.Fragment key={i}>
+          <View style={{ backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 6, paddingHorizontal: 7, paddingVertical: 4, minWidth: 30, alignItems: "center" }}>
+            <Text style={{ fontSize: 13, fontFamily: "Inter_700Bold", color: "#EF4444" }}>{pad(v)}</Text>
+          </View>
+          {i < 2 && <Text style={{ color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" }}>:</Text>}
+        </React.Fragment>
+      ))}
+    </View>
+  );
+}
+
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -35,6 +64,12 @@ export default function HomeScreen() {
   const featured = getFeaturedProducts(products);
   const offerProducts = getOfferProducts(products);
   const topPicks = getTopPicksProducts(products);
+  const [gridFilter, setGridFilter] = useState<string | null>(null);
+  const [gridExpanded, setGridExpanded] = useState(false);
+  const newArrivals = useMemo(() => {
+    const seenIds = new Set([...featured.map((p) => p.id), ...offerProducts.map((p) => p.id)]);
+    return products.filter((p) => p.inStock && !seenIds.has(p.id)).slice(0, 8);
+  }, [products, featured, offerProducts]);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -237,17 +272,47 @@ export default function HomeScreen() {
             </View>
           )}
 
-          {/* ── Today's Deals ── */}
+          {/* ── ⚡ Flash Sale ── */}
           {offerProducts.length > 0 && (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <View style={styles.sectionTitleRow}>
-                  <View style={[styles.titleAccent, { backgroundColor: "#F97316" }]} />
-                  <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🏷️ Today's Deals</Text>
+            <View style={styles.flashSaleSection}>
+              <View style={styles.flashSaleHeader}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Text style={{ fontSize: 20 }}>⚡</Text>
+                  <Text style={styles.flashSaleTitle}>Flash Sale</Text>
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Text style={styles.flashSaleEnds}>Ends in</Text>
+                  <FlashSaleTimer />
                 </View>
               </View>
               <FlatList
                 data={offerProducts}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(p) => p.id}
+                renderItem={({ item }) => (
+                  <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
+                )}
+                contentContainerStyle={{ paddingRight: 8 }}
+              />
+            </View>
+          )}
+
+          {/* ── 🆕 New Arrivals ── */}
+          {newArrivals.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <View style={styles.sectionTitleRow}>
+                  <View style={[styles.titleAccent, { backgroundColor: "#3B82F6" }]} />
+                  <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🆕 New Arrivals</Text>
+                </View>
+                <Pressable onPress={() => router.push("/(tabs)/search")} style={styles.seeAllBtn}>
+                  <Text style={styles.seeAllText}>See all</Text>
+                  <Feather name="chevron-right" size={13} color={PRIMARY} />
+                </Pressable>
+              </View>
+              <FlatList
+                data={newArrivals}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 keyExtractor={(p) => p.id}
@@ -301,27 +366,62 @@ export default function HomeScreen() {
                   <Text style={[styles.sectionTitle, { color: colors.foreground }]}>All Products</Text>
                 </View>
                 <Text style={[styles.productCount, { color: colors.mutedForeground }]}>
-                  {products.length} items
+                  {(gridFilter ? products.filter((p) => p.inStock && p.categoryId === gridFilter) : products.filter((p) => p.inStock)).length} items
                 </Text>
               </View>
-              <View style={styles.productsGrid}>
-                {products.filter((p) => p.inStock).slice(0, 6).map((item) => (
-                  <View key={item.id} style={styles.gridItem}>
-                    <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
-                  </View>
-                ))}
-              </View>
-              {products.filter((p) => p.inStock).length > 6 && (
+
+              {/* Category filter chips */}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 14 }}>
                 <Pressable
-                  onPress={() => router.push("/(tabs)/search")}
-                  style={[styles.seeMoreBtn, { borderColor: PRIMARY }]}
+                  onPress={() => { setGridFilter(null); setGridExpanded(false); }}
+                  style={[styles.gridChip, { backgroundColor: !gridFilter ? PRIMARY : colors.muted + "99", borderColor: !gridFilter ? PRIMARY : "transparent" }]}
                 >
-                  <Text style={[styles.seeMoreText, { color: PRIMARY }]}>
-                    See all {products.filter((p) => p.inStock).length} products
-                  </Text>
-                  <Feather name="arrow-right" size={14} color={PRIMARY} />
+                  <Text style={[styles.gridChipText, { color: !gridFilter ? "#fff" : colors.mutedForeground }]}>All</Text>
                 </Pressable>
-              )}
+                {categories.map((cat) => {
+                  const active = gridFilter === cat.id;
+                  return (
+                    <Pressable
+                      key={cat.id}
+                      onPress={() => { setGridFilter(active ? null : cat.id); setGridExpanded(false); }}
+                      style={[styles.gridChip, { backgroundColor: active ? PRIMARY : colors.muted + "99", borderColor: active ? PRIMARY : "transparent" }]}
+                    >
+                      <Text style={[styles.gridChipText, { color: active ? "#fff" : colors.mutedForeground }]}>{cat.name}</Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+
+              {/* Products grid with expand/collapse */}
+              {(() => {
+                const filtered = gridFilter
+                  ? products.filter((p) => p.inStock && p.categoryId === gridFilter)
+                  : products.filter((p) => p.inStock);
+                const LIMIT = 12;
+                const displayed = gridExpanded ? filtered : filtered.slice(0, LIMIT);
+                return (
+                  <>
+                    <View style={styles.productsGrid}>
+                      {displayed.map((item) => (
+                        <View key={item.id} style={styles.gridItem}>
+                          <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} />
+                        </View>
+                      ))}
+                    </View>
+                    {filtered.length > LIMIT && (
+                      <Pressable
+                        onPress={() => setGridExpanded(!gridExpanded)}
+                        style={[styles.seeMoreBtn, { borderColor: PRIMARY }]}
+                      >
+                        <Text style={[styles.seeMoreText, { color: PRIMARY }]}>
+                          {gridExpanded ? "Show Less" : `Show ${filtered.length - LIMIT} more products`}
+                        </Text>
+                        <Feather name={gridExpanded ? "chevron-up" : "chevron-down"} size={14} color={PRIMARY} />
+                      </Pressable>
+                    )}
+                  </>
+                );
+              })()}
             </View>
           )}
         </ScrollView>
@@ -455,6 +555,27 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   offersBannerBtnText: { color: "#fff", fontSize: 13, fontFamily: "Inter_700Bold" },
+
+  /* ── Flash Sale ── */
+  flashSaleSection: {
+    backgroundColor: "#0F172A",
+    borderRadius: 16,
+    padding: 16,
+    paddingBottom: 8,
+    marginBottom: 24,
+  },
+  flashSaleHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 14,
+  },
+  flashSaleTitle: { fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff" },
+  flashSaleEnds: { fontSize: 11, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.65)" },
+
+  /* ── Grid chips ── */
+  gridChip: { borderRadius: 20, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 7 },
+  gridChipText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
 
   /* ── Products grid ── */
   productsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },

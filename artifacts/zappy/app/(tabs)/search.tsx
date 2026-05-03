@@ -43,6 +43,7 @@ export default function SearchScreen() {
   const [showSort, setShowSort] = useState(false);
   const [budgetKey, setBudgetKey] = useState<BudgetKey>("all");
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const { products, categories } = useData();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
@@ -195,14 +196,22 @@ export default function SearchScreen() {
           ) : (
             <Text style={styles.resultCount}>{results.length} products</Text>
           )}
-          <Pressable
-            onPress={() => setShowSort(!showSort)}
-            style={[styles.sortBtn, { backgroundColor: showSort ? "#fff" : "rgba(255,255,255,0.18)", borderColor: "rgba(255,255,255,0.35)" }]}
-          >
-            <Feather name={activeSort.icon as any} size={13} color={showSort ? "#0C831F" : "#fff"} />
-            <Text style={[styles.sortBtnText, { color: showSort ? "#0C831F" : "#fff" }]}>{activeSort.label}</Text>
-            <Feather name="chevron-down" size={13} color={showSort ? "#0C831F" : "rgba(255,255,255,0.8)"} />
-          </Pressable>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Pressable
+              onPress={() => setViewMode(viewMode === "grid" ? "list" : "grid")}
+              style={[styles.sortBtn, { backgroundColor: "rgba(255,255,255,0.18)", borderColor: "rgba(255,255,255,0.35)", paddingHorizontal: 10 }]}
+            >
+              <Feather name={viewMode === "grid" ? "list" : "grid"} size={14} color="#fff" />
+            </Pressable>
+            <Pressable
+              onPress={() => setShowSort(!showSort)}
+              style={[styles.sortBtn, { backgroundColor: showSort ? "#fff" : "rgba(255,255,255,0.18)", borderColor: "rgba(255,255,255,0.35)" }]}
+            >
+              <Feather name={activeSort.icon as any} size={13} color={showSort ? "#0C831F" : "#fff"} />
+              <Text style={[styles.sortBtnText, { color: showSort ? "#0C831F" : "#fff" }]}>{activeSort.label}</Text>
+              <Feather name="chevron-down" size={13} color={showSort ? "#0C831F" : "rgba(255,255,255,0.8)"} />
+            </Pressable>
+          </View>
         </View>
 
         {/* Sort options (inline) */}
@@ -241,15 +250,25 @@ export default function SearchScreen() {
           <FlatList
             data={results}
             keyExtractor={(p) => p.id}
-            numColumns={2}
-            contentContainerStyle={[styles.grid, { paddingBottom: Platform.OS === "web" ? 34 + 50 : insets.bottom + 80 }]}
-            columnWrapperStyle={styles.row}
+            key={viewMode}
+            numColumns={viewMode === "grid" ? 2 : 1}
+            contentContainerStyle={[
+              viewMode === "grid" ? styles.grid : styles.listGrid,
+              { paddingBottom: Platform.OS === "web" ? 34 + 50 : insets.bottom + 80 },
+            ]}
+            columnWrapperStyle={viewMode === "grid" ? styles.row : undefined}
             showsVerticalScrollIndicator={false}
             onScrollBeginDrag={() => setShowSuggestions(false)}
             renderItem={({ item }) => (
-              <View style={styles.cardWrap}>
-                <ProductCard product={item} onPress={() => { setShowSuggestions(false); router.push(`/product/${item.id}`); }} />
-              </View>
+              viewMode === "list" ? (
+                <View style={styles.listCard}>
+                  <ProductCard product={item} onPress={() => { setShowSuggestions(false); router.push(`/product/${item.id}`); }} />
+                </View>
+              ) : (
+                <View style={styles.cardWrap}>
+                  <ProductCard product={item} onPress={() => { setShowSuggestions(false); router.push(`/product/${item.id}`); }} />
+                </View>
+              )
             )}
           />
         </Pressable>
@@ -313,6 +332,8 @@ const styles = StyleSheet.create({
   sortOption: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1 },
   sortOptionText: { flex: 1, fontSize: 14 },
   grid: { padding: 16, gap: 12 },
+  listGrid: { padding: 16, gap: 10 },
   row: { gap: 12, justifyContent: "flex-start" },
   cardWrap: { flex: 1, maxWidth: "50%" },
+  listCard: { width: "100%" },
 });

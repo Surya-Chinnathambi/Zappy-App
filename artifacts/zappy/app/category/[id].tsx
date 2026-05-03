@@ -50,24 +50,22 @@ export default function CategoryScreen() {
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={[styles.header, {
-        paddingTop: topPad + 12,
-        backgroundColor: category ? category.color + "30" : colors.card,
-        borderBottomColor: colors.border,
-      }]}>
+      <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: "#0C831F" }]}>
         <View style={styles.headerTop}>
-          <Pressable onPress={() => router.back()} style={[styles.backBtn, { backgroundColor: "rgba(255,255,255,0.9)" }]}>
-            <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Pressable onPress={() => router.back()} style={[styles.backBtn, { backgroundColor: "rgba(255,255,255,0.18)" }]}>
+            <Feather name="arrow-left" size={22} color="#fff" />
           </Pressable>
           <View style={styles.headerCenter}>
             {category?.image && (
-              <Image source={category.image} style={styles.categoryHeaderImg} />
+              <View style={{ backgroundColor: "rgba(255,255,255,0.18)", borderRadius: 12, padding: 4 }}>
+                <Image source={category.image} style={styles.categoryHeaderImg} />
+              </View>
             )}
             <View>
-              <Text style={[styles.catName, { color: colors.foreground }]}>
+              <Text style={[styles.catName, { color: "#fff" }]}>
                 {category?.name ?? "Category"}
               </Text>
-              <Text style={[styles.catCount, { color: colors.mutedForeground }]}>
+              <Text style={[styles.catCount, { color: "rgba(255,255,255,0.75)" }]}>
                 {catProducts.length} of {rawProducts.length} product{rawProducts.length !== 1 ? "s" : ""}
               </Text>
             </View>
@@ -78,10 +76,10 @@ export default function CategoryScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterBar}>
           <Pressable
             onPress={() => setShowInStock(!showInStock)}
-            style={[styles.filterChip, { borderColor: showInStock ? colors.primary : colors.border, backgroundColor: showInStock ? colors.primary + "15" : "rgba(255,255,255,0.7)" }]}
+            style={[styles.filterChip, { borderColor: showInStock ? "#fff" : "rgba(255,255,255,0.35)", backgroundColor: showInStock ? "#fff" : "rgba(255,255,255,0.15)" }]}
           >
-            <Feather name="check-circle" size={13} color={showInStock ? colors.primary : colors.mutedForeground} />
-            <Text style={[styles.filterChipText, { color: showInStock ? colors.primary : colors.foreground, fontFamily: showInStock ? "Inter_700Bold" : "Inter_500Medium" }]}>
+            <Feather name="check-circle" size={13} color={showInStock ? "#0C831F" : "#fff"} />
+            <Text style={[styles.filterChipText, { color: showInStock ? "#0C831F" : "#fff", fontFamily: showInStock ? "Inter_700Bold" : "Inter_500Medium" }]}>
               In Stock
             </Text>
           </Pressable>
@@ -89,9 +87,9 @@ export default function CategoryScreen() {
             const active = sortKey === opt.key;
             return (
               <Pressable key={opt.key} onPress={() => setSortKey(opt.key)}
-                style={[styles.filterChip, { borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary : "rgba(255,255,255,0.7)" }]}>
-                <Feather name={opt.icon as any} size={13} color={active ? "#fff" : colors.mutedForeground} />
-                <Text style={[styles.filterChipText, { color: active ? "#fff" : colors.foreground, fontFamily: active ? "Inter_700Bold" : "Inter_500Medium" }]}>
+                style={[styles.filterChip, { borderColor: active ? "#fff" : "rgba(255,255,255,0.35)", backgroundColor: active ? "#fff" : "rgba(255,255,255,0.15)" }]}>
+                <Feather name={opt.icon as any} size={13} color={active ? "#0C831F" : "#fff"} />
+                <Text style={[styles.filterChipText, { color: active ? "#0C831F" : "#fff", fontFamily: active ? "Inter_700Bold" : "Inter_500Medium" }]}>
                   {opt.label}
                 </Text>
               </Pressable>
